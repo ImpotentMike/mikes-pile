@@ -29,3 +29,25 @@ export interface RawgSearchResult {
   year: number;
   cover?: string | null;
 }
+
+export interface PsnSyncPatch {
+  id: string;
+  changes: Partial<Pick<Game, "platinum" | "playtime" | "started" | "completed">>;
+}
+
+export interface PsnDiscoveredTitle {
+  npCommunicationId: string | null;
+  title: string;
+  iconUrl: string | null;
+  platinum: boolean;
+  playtime: number;
+  firstPlayed: string | null;
+  lastPlayed: string | null;
+  progress: number;
+}
+
+export interface PsnSyncResponse {
+  updates: PsnSyncPatch[];
+  discovered: PsnDiscoveredTitle[];
+  syncedAt: string;
+}

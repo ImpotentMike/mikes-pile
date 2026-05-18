@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useGameStore, selectCounts, type FilterKey } from "@/store/game-store";
 import { useToast } from "@/hooks/use-toast";
 import { useKeyboard } from "@/hooks/use-keyboard";
-import type { Game, RawgSearchResult } from "@/lib/types";
+import type { Game, RawgSearchResult, PsnDiscoveredTitle, PsnSyncResponse } from "@/lib/types";
 import { generateCoverDataUri } from "@/lib/cover";
 
 import { TopBar } from "@/components/layout/top-bar";
@@ -16,6 +16,7 @@ import { EmptyLibrary, EmptyFilter } from "@/components/game/empty-state";
 import { Toast } from "@/components/ui/toast";
 import { AddGameModal } from "@/components/modals/add-game-modal";
 import { DetailModal } from "@/components/modals/detail-modal";
+import { PsnReviewModal } from "@/components/modals/psn-review-modal";
 
 export function PileClient() {
   const searchRef = useRef<HTMLInputElement>(null);
@@ -25,13 +26,17 @@ export function PileClient() {
   const search = useGameStore((s) => s.search);
   const openId = useGameStore((s) => s.openId);
   const addGame = useGameStore((s) => s.addGame);
+  const addGames = useGameStore((s) => s.addGames);
   const updateGame = useGameStore((s) => s.updateGame);
   const deleteGame = useGameStore((s) => s.deleteGame);
   const setFilter = useGameStore((s) => s.setFilter);
   const setSearch = useGameStore((s) => s.setSearch);
   const setOpenId = useGameStore((s) => s.setOpenId);
+  const applyPsnPatches = useGameStore((s) => s.applyPsnPatches);
 
   const { toast, showToast } = useToast();
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [discovered, setDiscovered] = useState<PsnDiscoveredTitle[]>([]);
 
   // Modals
   const isAddOpen = openId === "__add__";
@@ -120,6 +125,64 @@ export function PileClient() {
     [games]
   );
 
+  const handleSync = async () => {
+    if (isSyncing) return;
+    setIsSyncing(true);
+    try {
+      const res = await fetch("/api/sync/psn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ games }),
+      });
+      const data = (await res.json()) as PsnSyncResponse & { error?: string; expired?: boolean };
+      if (!res.ok || data.error) {
+        showToast(data.expired ? "PSN session expired — refresh NPSSO" : data.error ?? "Sync failed");
+        return;
+      }
+      applyPsnPatches(data.updates, data.syncedAt);
+      if (data.discovered.length > 0) {
+        setDiscovered(data.discovered);
+        showToast(`Updated ${data.updates.length} · found ${data.discovered.length} new`);
+      } else if (data.updates.length > 0) {
+        showToast(`Synced — updated ${data.updates.length} ${data.updates.length === 1 ? "title" : "titles"}`);
+      } else {
+        showToast("Synced — everything's already up to date");
+      }
+    } catch {
+      showToast("Sync failed — check your connection");
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleConfirmDiscovered = (selected: PsnDiscoveredTitle[]) => {
+    const now = new Date().toISOString();
+    const newGames: Game[] = selected.map((t) => ({
+      id: crypto.randomUUID(),
+      rawgId: null,
+      key: t.title.toLowerCase().replace(/\s+/g, ""),
+      title: t.title,
+      year: 0,
+      cover: t.iconUrl ?? generateCoverDataUri(t.title.toLowerCase(), t.title),
+      status: t.progress === 100 ? "completed" : "backlog",
+      platinum: t.platinum,
+      targetPlat: false,
+      mood: null,
+      playtime: t.playtime,
+      score: null,
+      difficulty: "",
+      started: t.firstPlayed ? t.firstPlayed.slice(0, 10) : null,
+      completed: t.progress === 100 && t.lastPlayed ? t.lastPlayed.slice(0, 10) : null,
+      note: "",
+      youtube: "",
+      clipTitle: null,
+      addedAt: now,
+    }));
+    addGames(newGames);
+    setDiscovered([]);
+    showToast(`Added ${newGames.length} from PSN`);
+  };
+
   return (
     <>
       <TopBar
@@ -127,6 +190,8 @@ export function PileClient() {
         searchValue={search}
         onSearch={setSearch}
         onAdd={() => setOpenId("__add__")}
+        onSync={handleSync}
+        isSyncing={isSyncing}
         searchRef={searchRef}
       />
 
@@ -183,6 +248,15 @@ export function PileClient() {
             onClose={() => setOpenId(null)}
             onUpdate={handleUpdate}
             onDelete={handleDelete}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {discovered.length > 0 && (
+          <PsnReviewModal
+            discovered={discovered}
+            onClose={() => setDiscovered([])}
+            onConfirm={handleConfirmDiscovered}
           />
         )}
       </AnimatePresence>
