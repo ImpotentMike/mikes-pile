@@ -4,6 +4,7 @@ export type GameMood = "loved" | "liked" | "meh" | null;
 export interface Game {
   id: string;
   rawgId?: number | null;
+  psnConceptId?: number | null;
   key: string;
   title: string;
   year: number;
@@ -28,4 +29,15 @@ export interface RawgSearchResult {
   title: string;
   year: number;
   cover?: string | null;
+}
+
+export interface PsnTitle {
+  conceptId: number;
+  titleId: string;
+  title: string;
+  year: number;
+  cover: string | null;
+  playMinutes: number;
+  lastPlayed: string | null;
+  category: string;
 }

@@ -5,7 +5,7 @@ import { AnimatePresence } from "framer-motion";
 import { useGameStore, selectCounts, type FilterKey } from "@/store/game-store";
 import { useToast } from "@/hooks/use-toast";
 import { useKeyboard } from "@/hooks/use-keyboard";
-import type { Game, RawgSearchResult } from "@/lib/types";
+import type { Game, RawgSearchResult, PsnTitle } from "@/lib/types";
 import { generateCoverDataUri } from "@/lib/cover";
 
 import { TopBar } from "@/components/layout/top-bar";
@@ -99,6 +99,33 @@ export function PileClient() {
     showToast(`Added "${r.title}" to backlog`);
   };
 
+  const handleAddPsn = (t: PsnTitle) => {
+    const game: Game = {
+      id: crypto.randomUUID(),
+      rawgId: null,
+      psnConceptId: t.conceptId,
+      key: t.title.toLowerCase().replace(/\s+/g, ""),
+      title: t.title,
+      year: t.year,
+      cover: t.cover ?? generateCoverDataUri(t.title.toLowerCase(), t.title),
+      status: t.playMinutes > 0 ? "playing" : "backlog",
+      platinum: false,
+      targetPlat: false,
+      mood: null,
+      playtime: Math.round(t.playMinutes / 60),
+      score: null,
+      difficulty: "",
+      started: null,
+      completed: null,
+      note: "",
+      youtube: "",
+      clipTitle: null,
+      addedAt: new Date().toISOString(),
+    };
+    addGame(game);
+    showToast(`Imported "${t.title}" from PSN`);
+  };
+
   const handleUpdate = (game: Game) => {
     updateGame(game);
   };
@@ -117,6 +144,11 @@ export function PileClient() {
 
   const existingRawgIds = useMemo(
     () => new Set(games.map((g) => g.rawgId).filter((id): id is number => id != null)),
+    [games]
+  );
+
+  const existingPsnConceptIds = useMemo(
+    () => new Set(games.map((g) => g.psnConceptId).filter((id): id is number => id != null)),
     [games]
   );
 
@@ -171,8 +203,10 @@ export function PileClient() {
         {isAddOpen && (
           <AddGameModal
             existingRawgIds={existingRawgIds}
+            existingPsnConceptIds={existingPsnConceptIds}
             onClose={() => setOpenId(null)}
             onAdd={handleAdd}
+            onAddPsn={handleAddPsn}
           />
         )}
       </AnimatePresence>
