@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Plus } from "lucide-react";
+import { Search, Plus, RefreshCw } from "lucide-react";
 import { DiamondIcon } from "@/components/ui/diamond-icon";
 
 interface TopBarProps {
@@ -8,10 +8,12 @@ interface TopBarProps {
   searchValue: string;
   onSearch: (v: string) => void;
   onAdd: () => void;
+  onSync: () => void;
+  isSyncing: boolean;
   searchRef?: React.RefObject<HTMLInputElement | null>;
 }
 
-export function TopBar({ platCount, searchValue, onSearch, onAdd, searchRef }: TopBarProps) {
+export function TopBar({ platCount, searchValue, onSearch, onAdd, onSync, isSyncing, searchRef }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0F0F10]/82 backdrop-blur-[18px] backdrop-saturate-140">
       <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-6 px-10 py-[18px] max-[900px]:grid-cols-[auto_1fr_auto] max-[900px]:gap-3 max-[900px]:px-5 max-[900px]:py-3.5">
@@ -42,6 +44,15 @@ export function TopBar({ platCount, searchValue, onSearch, onAdd, searchRef }: T
               onChange={(e) => onSearch(e.target.value)}
             />
           </div>
+          <button
+            onClick={onSync}
+            disabled={isSyncing}
+            title="Sync trophies and playtime from PSN"
+            className="inline-flex items-center gap-2 rounded-[10px] border border-[#D4AF37]/22 bg-[#D4AF37]/[0.06] px-3.5 py-2.5 text-[13px] font-semibold tracking-[-0.01em] text-[#E8C662] transition-all hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/[0.10] disabled:cursor-wait disabled:opacity-70 max-[900px]:px-2.5 max-[900px]:py-2 max-[900px]:text-[12px]"
+          >
+            <RefreshCw size={14} strokeWidth={2.2} className={isSyncing ? "animate-spin" : ""} />
+            <span className="max-[900px]:hidden">{isSyncing ? "Syncing…" : "Sync PSN"}</span>
+          </button>
           <button
             onClick={onAdd}
             className="inline-flex items-center gap-2 rounded-[10px] bg-[#2B5CE6] px-4 py-2.5 text-[14px] font-semibold tracking-[-0.01em] text-white transition-all hover:bg-[#4F7AEC] hover:-translate-y-px hover:shadow-[0_8px_24px_-8px_rgba(43,92,230,0.6)] max-[900px]:px-3 max-[900px]:py-2 max-[900px]:text-[13px]"
