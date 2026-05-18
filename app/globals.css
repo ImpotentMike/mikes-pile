@@ -28,7 +28,7 @@
   }
 
   ::selection {
-    background: #2B5CE6;
+    background: #38ADBE;
     color: white;
   }
 
@@ -64,10 +64,10 @@
 /* Platinum breathing glow animation */
 @keyframes breathe {
   0%, 100% {
-    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.18), 0 0 24px -10px rgba(212, 175, 55, 0.28);
+    box-shadow: 0 0 0 1px rgba(185, 229, 235, 0.18), 0 0 24px -10px rgba(185, 229, 235, 0.28);
   }
   50% {
-    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.26), 0 0 34px -6px rgba(212, 175, 55, 0.48);
+    box-shadow: 0 0 0 1px rgba(185, 229, 235, 0.26), 0 0 34px -6px rgba(185, 229, 235, 0.48);
   }
 }
 

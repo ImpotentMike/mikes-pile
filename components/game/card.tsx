@@ -10,7 +10,7 @@ import { generateCoverDataUri } from "@/lib/cover";
 const STATUS_DOT: Record<string, string> = {
   playing:   "bg-[#34C77B] shadow-[0_0_6px_rgba(52,199,123,0.5)]",
   backlog:   "bg-[#9A9AA3]",
-  completed: "bg-[#2B5CE6]",
+  completed: "bg-[#38ADBE]",
   dropped:   "bg-[#E86A5C]/60",
 };
 
@@ -47,7 +47,7 @@ export function Card({ game, index, onOpen }: CardProps) {
           "relative aspect-[3/4] overflow-hidden rounded-[10px] border bg-[#222226] bg-cover bg-center transition-all duration-300",
           "group-hover:border-white/[0.14] group-hover:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] group-hover:-translate-y-1",
           game.platinum
-            ? "border-[#D4AF37]/50 shadow-[0_0_0_1px_rgba(212,175,55,0.18),0_0_24px_-8px_rgba(212,175,55,0.35)] animate-[breathe_4.5s_ease-in-out_infinite]"
+            ? "border-[#B9E5EB]/50 shadow-[0_0_0_1px_rgba(185,229,235,0.18),0_0_24px_-8px_rgba(185,229,235,0.35)] animate-[breathe_4.5s_ease-in-out_infinite]"
             : "border-white/[0.08]",
         ].join(" ")}
         style={{ backgroundImage: `url(${coverSrc})` }}
@@ -61,7 +61,7 @@ export function Card({ game, index, onOpen }: CardProps) {
 
         {/* Platinum trim */}
         {game.platinum && (
-          <div className="absolute left-2 top-2 z-[2] grid h-[22px] w-[22px] place-items-center rounded-[6px] bg-gradient-to-br from-[#E8C662] to-[#B08A28] text-[#2a1d03] shadow-[0_4px_12px_-2px_rgba(212,175,55,0.5)]">
+          <div className="absolute left-2 top-2 z-[2] grid h-[22px] w-[22px] place-items-center rounded-[6px] bg-gradient-to-br from-[#D4F0F4] to-[#6BC2D0] text-[#0B2528] shadow-[0_4px_12px_-2px_rgba(185,229,235,0.5)]">
             <DiamondIcon size={11} />
           </div>
         )}
@@ -69,7 +69,7 @@ export function Card({ game, index, onOpen }: CardProps) {
         {/* Top-right badges */}
         <div className="absolute right-2.5 top-2.5 z-[2] flex flex-col gap-1.5">
           {game.targetPlat && !game.platinum && (
-            <div className="grid h-7 w-7 place-items-center rounded-[7px] border border-[#D4AF37]/35 bg-black/70 text-[#E8C662] backdrop-blur-[10px]">
+            <div className="grid h-7 w-7 place-items-center rounded-[7px] border border-[#B9E5EB]/35 bg-black/70 text-[#D4F0F4] backdrop-blur-[10px]">
               <Crosshair size={14} />
             </div>
           )}

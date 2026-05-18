@@ -75,7 +75,7 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
             <span>Started <b className="font-mono font-medium tracking-[-0.02em] text-[#EDEDEF]">{formatDateShort(game.started)}</b></span>
             {game.difficulty && <span>Difficulty <b className="font-semibold text-[#EDEDEF]">{game.difficulty}</b></span>}
             {game.targetPlat && (
-              <span className="text-[#E8C662]">
+              <span className="text-[#D4F0F4]">
                 <Crosshair size={13} className="mr-1 inline -mt-0.5" />
                 <b>Targeting plat</b>
               </span>
@@ -89,7 +89,7 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
                 className="flex gap-3 rounded-[12px] border border-white/[0.08] bg-black/45 px-4 py-3.5 text-[13.5px] leading-relaxed text-[#9A9AA3] backdrop-blur-[8px]"
                 onClick={(e) => e.stopPropagation()}
               >
-                <span className="shrink-0 font-semibold tracking-[-0.005em] text-[#E8C662]">Next up —</span>
+                <span className="shrink-0 font-semibold tracking-[-0.005em] text-[#D4F0F4]">Next up —</span>
                 <span className="flex-1">{game.note || "Add a note about where you left off…"}</span>
                 <button
                   className="ml-2 text-[12px] text-[#9A9AA3] hover:text-[#EDEDEF] transition-colors"
@@ -113,7 +113,7 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
                 />
                 <div className="flex flex-col gap-1.5">
                   <button
-                    className="rounded-lg bg-[#2B5CE6] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#4F7AEC] transition-colors"
+                    className="rounded-lg bg-[#38ADBE] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#5BC5D4] transition-colors"
                     onClick={save}
                   >
                     Save

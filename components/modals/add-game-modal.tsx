@@ -160,7 +160,7 @@ export function AddGameModal({
               className={[
                 "rounded-[8px] px-3 py-1.5 text-[12px] font-semibold transition-colors",
                 tab === t
-                  ? "bg-[#2B5CE6] text-white"
+                  ? "bg-[#38ADBE] text-white"
                   : "border border-white/[0.08] bg-[#222226] text-[#9A9AA3] hover:text-[#EDEDEF]",
               ].join(" ")}
             >
@@ -175,14 +175,14 @@ export function AddGameModal({
           {tab === "rawg" ? (
             <input
               ref={inputRef}
-              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[#2B5CE6]"
+              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[#38ADBE]"
               placeholder="Search for a game…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           ) : (
             <input
-              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[#2B5CE6]"
+              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[#38ADBE]"
               placeholder="Filter your PSN library…"
               value={psnQuery}
               onChange={(e) => setPsnQuery(e.target.value)}
@@ -239,7 +239,7 @@ export function AddGameModal({
                       "self-center rounded-[8px] border px-3 py-1.5 text-[12px] font-semibold transition-all",
                       isAdded
                         ? "border-[#34C77B]/30 bg-[#34C77B]/15 text-[#34C77B]"
-                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[#2B5CE6] group-hover:bg-[#2B5CE6] group-hover:text-white",
+                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[#38ADBE] group-hover:bg-[#38ADBE] group-hover:text-white",
                     ].join(" ")}>
                       {isAdded ? "Added ✓" : "+ Add"}
                     </div>
@@ -310,7 +310,7 @@ export function AddGameModal({
                       "self-center rounded-[8px] border px-3 py-1.5 text-[12px] font-semibold transition-all",
                       isAdded
                         ? "border-[#34C77B]/30 bg-[#34C77B]/15 text-[#34C77B]"
-                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[#2B5CE6] group-hover:bg-[#2B5CE6] group-hover:text-white",
+                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[#38ADBE] group-hover:bg-[#38ADBE] group-hover:text-white",
                     ].join(" ")}>
                       {isAdded ? "Added ✓" : "+ Add"}
                     </div>

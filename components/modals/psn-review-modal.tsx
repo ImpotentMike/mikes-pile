@@ -55,8 +55,8 @@ export function PsnReviewModal({ discovered, onClose, onConfirm }: PsnReviewModa
         </button>
 
         <div className="px-6 pb-4 pt-6">
-          <div className="mb-2 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E8C662]">
-            <DiamondIcon size={11} className="text-[#D4AF37]" /> PSN sync
+          <div className="mb-2 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D4F0F4]">
+            <DiamondIcon size={11} className="text-[#B9E5EB]" /> PSN sync
           </div>
           <h3 className="font-display text-[20px] font-bold tracking-[-0.02em]">
             {discovered.length} {discovered.length === 1 ? "title" : "titles"} not in your pile
@@ -88,14 +88,14 @@ export function PsnReviewModal({ discovered, onClose, onConfirm }: PsnReviewModa
                 onClick={() => toggle(k)}
                 className={[
                   "group mx-3 flex cursor-pointer items-center gap-3.5 rounded-[10px] px-3 py-2.5 transition-colors",
-                  isPicked ? "bg-[#2B5CE6]/[0.10]" : "hover:bg-[#222226]",
+                  isPicked ? "bg-[#38ADBE]/[0.10]" : "hover:bg-[#222226]",
                 ].join(" ")}
               >
                 <div
                   className={[
                     "grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border transition-colors",
                     isPicked
-                      ? "border-[#2B5CE6] bg-[#2B5CE6] text-white"
+                      ? "border-[#38ADBE] bg-[#38ADBE] text-white"
                       : "border-white/[0.14] bg-transparent",
                   ].join(" ")}
                 >
@@ -111,7 +111,7 @@ export function PsnReviewModal({ discovered, onClose, onConfirm }: PsnReviewModa
                   <div className="flex items-center gap-2">
                     <span className="truncate text-[14px] font-semibold tracking-[-0.01em]">{t.title}</span>
                     {t.platinum && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/[0.08] px-1.5 py-px text-[10px] font-semibold text-[#E8C662]">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B9E5EB]/30 bg-[#B9E5EB]/[0.08] px-1.5 py-px text-[10px] font-semibold text-[#D4F0F4]">
                         <DiamondIcon size={9} /> Plat
                       </span>
                     )}
@@ -137,7 +137,7 @@ export function PsnReviewModal({ discovered, onClose, onConfirm }: PsnReviewModa
           <button
             onClick={handleConfirm}
             disabled={picked.size === 0}
-            className="rounded-lg bg-[#2B5CE6] px-4 py-2 text-[13px] font-semibold text-white transition-all hover:bg-[#4F7AEC] hover:-translate-y-px hover:shadow-[0_8px_24px_-8px_rgba(43,92,230,0.6)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:bg-[#2B5CE6] disabled:hover:shadow-none"
+            className="rounded-lg bg-[#38ADBE] px-4 py-2 text-[13px] font-semibold text-white transition-all hover:bg-[#5BC5D4] hover:-translate-y-px hover:shadow-[0_8px_24px_-8px_rgba(56,173,190,0.6)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:bg-[#38ADBE] disabled:hover:shadow-none"
           >
             Add {picked.size > 0 ? picked.size : ""} to pile
           </button>

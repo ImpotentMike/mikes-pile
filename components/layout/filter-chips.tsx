@@ -37,7 +37,7 @@ export function FilterChips({ active, counts, onChange }: FilterChipsProps) {
             className={[
               "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium tracking-[-0.005em] transition-all duration-200",
               isActive
-                ? "border-[#2B5CE6] bg-[#2B5CE6] text-white"
+                ? "border-[#38ADBE] bg-[#38ADBE] text-white"
                 : "border-white/[0.08] bg-transparent text-[#9A9AA3] hover:border-white/[0.14] hover:text-[#EDEDEF]",
             ].join(" ")}
           >

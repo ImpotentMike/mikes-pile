@@ -13,7 +13,7 @@ const STATUS_LABELS: Record<string, string> = { playing: "Playing", backlog: "Ba
 const STATUS_DOT: Record<string, string> = {
   playing: "bg-[#34C77B] shadow-[0_0_6px_rgba(52,199,123,0.5)]",
   backlog: "bg-[#9A9AA3]",
-  completed: "bg-[#2B5CE6]",
+  completed: "bg-[#38ADBE]",
   dropped: "bg-[#E86A5C]/60",
 };
 const MOOD_OPTIONS = [
@@ -101,7 +101,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
               {STATUS_LABELS[draft.status]}
             </span>
             {draft.platinum && (
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E8C662]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#D4F0F4]">
                 <DiamondIcon size={11} /> Platinum
               </span>
             )}
@@ -126,7 +126,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
               className={[
                 "inline-flex items-center gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[13px] font-medium transition-all",
                 draft.platinum
-                  ? "border-[#D4AF37]/40 bg-[#D4AF37]/[0.08] text-[#E8C662]"
+                  ? "border-[#B9E5EB]/40 bg-[#B9E5EB]/[0.08] text-[#D4F0F4]"
                   : "border-white/[0.08] text-[#9A9AA3] hover:border-white/[0.14] hover:text-[#EDEDEF]",
               ].join(" ")}
             >
@@ -140,7 +140,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
               className={[
                 "inline-flex items-center gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[13px] font-medium transition-all",
                 draft.targetPlat
-                  ? "border-[#2B5CE6]/45 bg-[#2B5CE6]/12 text-[#4F7AEC]"
+                  ? "border-[#38ADBE]/45 bg-[#38ADBE]/12 text-[#5BC5D4]"
                   : "border-white/[0.08] text-[#9A9AA3] hover:border-white/[0.14] hover:text-[#EDEDEF]",
               ].join(" ")}
             >
@@ -155,7 +155,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
           <div className="mb-6 grid grid-cols-2 gap-4 gap-x-6">
             <Field label="Status">
               <select
-                className="w-full appearance-none rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f]"
+                className="w-full appearance-none rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f]"
                 value={draft.status}
                 onChange={(e) => patch({ status: e.target.value as Game["status"] })}
               >
@@ -165,7 +165,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
 
             <Field label="Mood">
               <select
-                className="w-full appearance-none rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f]"
+                className="w-full appearance-none rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f]"
                 value={draft.mood ?? ""}
                 onChange={(e) => patch({ mood: (e.target.value || null) as Game["mood"] })}
               >
@@ -175,7 +175,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
 
             <Field label="Playtime (hours)">
               <input
-                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f]"
+                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f]"
                 type="number"
                 min={0}
                 value={draft.playtime ?? 0}
@@ -185,7 +185,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
 
             <Field label="Difficulty">
               <input
-                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f]"
+                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f]"
                 value={draft.difficulty ?? ""}
                 placeholder="e.g. Hard"
                 onChange={(e) => patch({ difficulty: e.target.value })}
@@ -194,7 +194,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
 
             <Field label="Started">
               <input
-                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f] [color-scheme:dark]"
+                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f] [color-scheme:dark]"
                 type="date"
                 value={draft.started ?? ""}
                 onChange={(e) => patch({ started: e.target.value || null })}
@@ -203,7 +203,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
 
             <Field label="Completed">
               <input
-                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f] [color-scheme:dark]"
+                className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f] [color-scheme:dark]"
                 type="date"
                 value={draft.completed ?? ""}
                 onChange={(e) => patch({ completed: e.target.value || null })}
@@ -214,7 +214,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
             <div className="col-span-2">
               <Field label="Score">
                 <div className="flex items-center gap-3">
-                  <span className="w-[60px] font-mono text-[24px] font-semibold tracking-[-0.03em] text-[#4F7AEC]">
+                  <span className="w-[60px] font-mono text-[24px] font-semibold tracking-[-0.03em] text-[#5BC5D4]">
                     {draft.score ?? "—"}
                   </span>
                   <input
@@ -224,7 +224,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
                     step={1}
                     value={draft.score ?? 0}
                     onChange={(e) => patch({ score: Number(e.target.value) })}
-                    className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/[0.08] accent-[#2B5CE6] outline-none [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#2B5CE6] [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110"
+                    className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/[0.08] accent-[#38ADBE] outline-none [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#38ADBE] [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110"
                   />
                   <span className="w-8 text-right text-[12px] text-[#9A9AA3]">/10</span>
                 </div>
@@ -235,7 +235,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
             <div className="col-span-2">
               <Field label="YouTube clip URL">
                 <input
-                  className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f]"
+                  className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f]"
                   placeholder="https://www.youtube.com/embed/…"
                   value={draft.youtube ?? ""}
                   onChange={(e) => patch({ youtube: normaliseYouTube(e.target.value) })}
@@ -247,7 +247,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
             <div className="col-span-2">
               <Field label="Notes">
                 <textarea
-                  className="min-h-[92px] w-full resize-y rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] leading-relaxed text-[#EDEDEF] outline-none transition-colors focus:border-[#2B5CE6] focus:bg-[#0c0c0f]"
+                  className="min-h-[92px] w-full resize-y rounded-[10px] border border-white/[0.08] bg-[#101013] px-3.5 py-[11px] text-[14px] leading-relaxed text-[#EDEDEF] outline-none transition-colors focus:border-[#38ADBE] focus:bg-[#0c0c0f]"
                   placeholder="Thoughts, where you left off, what to do next…"
                   value={draft.note ?? ""}
                   onChange={(e) => patch({ note: e.target.value })}

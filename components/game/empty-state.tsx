@@ -22,7 +22,7 @@ export function EmptyLibrary({ onAdd }: EmptyLibraryProps) {
       </p>
       <button
         onClick={onAdd}
-        className="inline-flex items-center gap-2 rounded-[10px] bg-[#2B5CE6] px-4 py-2.5 text-[14px] font-semibold text-white transition-all hover:bg-[#4F7AEC] hover:-translate-y-px"
+        className="inline-flex items-center gap-2 rounded-[10px] bg-[#38ADBE] px-4 py-2.5 text-[14px] font-semibold text-white transition-all hover:bg-[#5BC5D4] hover:-translate-y-px"
       >
         <Plus size={15} strokeWidth={2.2} />
         Add your first game

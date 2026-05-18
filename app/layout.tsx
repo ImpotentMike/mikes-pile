@@ -10,7 +10,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mike's Pile",
+  title: "Mi Pile",
   description: "Personal game library tracker",
 };
 
