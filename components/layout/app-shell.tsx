@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { useGameStore, selectCounts, type FilterKey } from "@/store/game-store";
+import { useGameStore } from "@/store/game-store";
 import { useToast } from "@/hooks/use-toast";
 import { useKeyboard } from "@/hooks/use-keyboard";
 import type {
@@ -15,27 +16,28 @@ import type {
 import { generateCoverDataUri } from "@/lib/cover";
 
 import { TopBar } from "@/components/layout/top-bar";
-import { FilterChips } from "@/components/layout/filter-chips";
-import { Hero } from "@/components/game/hero";
-import { GameGrid } from "@/components/game/game-grid";
-import { EmptyLibrary, EmptyFilter } from "@/components/game/empty-state";
 import { Toast } from "@/components/ui/toast";
 import { AddGameModal } from "@/components/modals/add-game-modal";
 import { DetailModal } from "@/components/modals/detail-modal";
 import { PsnReviewModal } from "@/components/modals/psn-review-modal";
 
-export function PileClient() {
+const SEARCH_PLACEHOLDER: Record<string, string> = {
+  "/": "Search your library…",
+  "/backlog": "Search your backlog…",
+  "/general": "Search RAWG…",
+};
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const searchRef = useRef<HTMLInputElement>(null);
 
   const games = useGameStore((s) => s.games);
-  const filter = useGameStore((s) => s.filter);
   const search = useGameStore((s) => s.search);
   const openId = useGameStore((s) => s.openId);
   const addGame = useGameStore((s) => s.addGame);
   const addGames = useGameStore((s) => s.addGames);
   const updateGame = useGameStore((s) => s.updateGame);
   const deleteGame = useGameStore((s) => s.deleteGame);
-  const setFilter = useGameStore((s) => s.setFilter);
   const setSearch = useGameStore((s) => s.setSearch);
   const setOpenId = useGameStore((s) => s.setOpenId);
   const applyPsnPatches = useGameStore((s) => s.applyPsnPatches);
@@ -44,7 +46,6 @@ export function PileClient() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [discovered, setDiscovered] = useState<PsnDiscoveredTitle[]>([]);
 
-  // Modals
   const isAddOpen = openId === "__add__";
   const openGame = games.find((g) => g.id === openId) ?? null;
 
@@ -55,36 +56,18 @@ export function PileClient() {
     },
   });
 
-  // Derived state
-  const counts = useMemo(() => selectCounts(games), [games]);
   const platCount = useMemo(() => games.filter((g) => g.platinum).length, [games]);
-  const nowPlaying = useMemo(() => games.find((g) => g.status === "playing"), [games]);
 
-  const visible = useMemo(() => {
-    return games.filter((g) => {
-      if (filter !== "all" && g.status !== filter) return false;
-      if (search.trim() && !g.title.toLowerCase().includes(search.toLowerCase())) return false;
-      return true;
-    });
-  }, [games, filter, search]);
+  const existingRawgIds = useMemo(
+    () => new Set(games.map((g) => g.rawgId).filter((id): id is number => id != null)),
+    [games]
+  );
+  const existingPsnConceptIds = useMemo(
+    () => new Set(games.map((g) => g.psnConceptId).filter((id): id is number => id != null)),
+    [games]
+  );
 
-  // Exclude now-playing from the grid only on "All" with no search
-  const gridGames = useMemo(() => {
-    return filter === "all" && nowPlaying && !search.trim()
-      ? visible.filter((g) => g.id !== nowPlaying.id)
-      : visible;
-  }, [visible, filter, nowPlaying, search]);
-
-  const statusLabel: Record<FilterKey, string> = {
-    all: "All games",
-    playing: "Playing",
-    backlog: "Backlog",
-    completed: "Completed",
-    dropped: "Dropped",
-  };
-
-  // Actions
-  const handleAdd = (r: RawgSearchResult) => {
+  const handleAddRawg = (r: RawgSearchResult) => {
     const game: Game = {
       id: crypto.randomUUID(),
       rawgId: r.rawgId,
@@ -137,31 +120,11 @@ export function PileClient() {
     showToast(`Imported "${t.title}" from PSN`);
   };
 
-  const handleUpdate = (game: Game) => {
-    updateGame(game);
-  };
-
   const handleDelete = (id: string) => {
     const g = games.find((x) => x.id === id);
     deleteGame(id);
     if (g) showToast(`Removed "${g.title}"`);
   };
-
-  const handleEditNote = (id: string, note: string) => {
-    const g = games.find((x) => x.id === id);
-    if (g) updateGame({ ...g, note });
-    showToast("Saved your note");
-  };
-
-  const existingRawgIds = useMemo(
-    () => new Set(games.map((g) => g.rawgId).filter((id): id is number => id != null)),
-    [games]
-  );
-
-  const existingPsnConceptIds = useMemo(
-    () => new Set(games.map((g) => g.psnConceptId).filter((id): id is number => id != null)),
-    [games]
-  );
 
   const handleSync = async () => {
     if (isSyncing) return;
@@ -202,7 +165,7 @@ export function PileClient() {
       title: t.title,
       year: 0,
       cover: t.iconUrl ?? generateCoverDataUri(t.title.toLowerCase(), t.title),
-      status: t.progress === 100 ? "completed" : "backlog",
+      status: t.progress === 100 ? "completed" : t.playtime > 0 ? "playing" : "backlog",
       platinum: t.platinum,
       targetPlat: false,
       mood: null,
@@ -231,52 +194,20 @@ export function PileClient() {
         onSync={handleSync}
         isSyncing={isSyncing}
         searchRef={searchRef}
+        searchPlaceholder={SEARCH_PLACEHOLDER[pathname] ?? "Search…"}
       />
 
       <main className="mx-auto max-w-[1440px] px-10 pb-[120px] max-[900px]:px-5">
-        {/* Stats sub-header */}
-        <div className="pb-2 pt-7 text-[13px] tracking-[-0.005em] text-[#9A9AA3] max-[900px]:pt-4">
-          <span className="font-mono">{games.length}</span> games ·{" "}
-          <span className="font-mono">{platCount}</span> platinums ·{" "}
-          <span className="font-mono">{games.filter((g) => g.targetPlat && !g.platinum).length}</span> targeted
-        </div>
-
-        <FilterChips active={filter} counts={counts} onChange={setFilter} />
-
-        {/* Hero */}
-        {nowPlaying && (filter === "all" || filter === "playing") && !search.trim() && (
-          <Hero game={nowPlaying} onOpen={setOpenId} onEditNote={handleEditNote} />
-        )}
-
-        {/* Grid */}
-        {gridGames.length > 0 ? (
-          <>
-            <div className="mb-4 mt-2 flex items-baseline justify-between">
-              <h2 className="font-display text-[20px] font-bold tracking-[-0.02em]">
-                {statusLabel[filter]}
-                {search.trim() && ` matching "${search}"`}
-              </h2>
-              <span className="text-[13px] text-[#9A9AA3]">
-                {gridGames.length} {gridGames.length === 1 ? "title" : "titles"}
-              </span>
-            </div>
-            <GameGrid games={gridGames} filterKey={`${filter}-${search}`} onOpen={setOpenId} />
-          </>
-        ) : games.length === 0 ? (
-          <EmptyLibrary onAdd={() => setOpenId("__add__")} />
-        ) : (
-          <EmptyFilter filter={statusLabel[filter]} search={search} />
-        )}
+        {children}
       </main>
 
-      {/* Modals */}
       <AnimatePresence>
         {isAddOpen && (
           <AddGameModal
             existingRawgIds={existingRawgIds}
             existingPsnConceptIds={existingPsnConceptIds}
             onClose={() => setOpenId(null)}
-            onAdd={handleAdd}
+            onAdd={handleAddRawg}
             onAddPsn={handleAddPsn}
           />
         )}
@@ -286,7 +217,7 @@ export function PileClient() {
           <DetailModal
             game={openGame}
             onClose={() => setOpenId(null)}
-            onUpdate={handleUpdate}
+            onUpdate={updateGame}
             onDelete={handleDelete}
           />
         )}

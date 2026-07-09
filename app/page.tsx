@@ -1,5 +1,5 @@
-import { PileClient } from "./pile-client";
+import { LibraryClient } from "@/components/library-client";
 
 export default function Home() {
-  return <PileClient />;
+  return <LibraryClient />;
 }

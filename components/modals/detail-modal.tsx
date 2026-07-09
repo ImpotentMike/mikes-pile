@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { X, Trash2, Crosshair } from "lucide-react";
+import { X, Trash2, Crosshair, Star } from "lucide-react";
 import type { Game } from "@/lib/types";
 import { DiamondIcon } from "@/components/ui/diamond-icon";
+import { StarRating } from "@/components/ui/star-rating";
 import { formatDateShort, normaliseYouTube } from "@/lib/utils";
 import { generateCoverDataUri } from "@/lib/cover";
 
@@ -116,7 +117,14 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
             <span>·</span>
             <span><span className="font-mono">{draft.playtime}</span>h played</span>
             {draft.completed && (<><span>·</span><span>Completed <span className="font-mono">{formatDateShort(draft.completed)}</span></span></>)}
-            {draft.score != null && (<><span>·</span><b className="font-mono text-white">{draft.score}/10</b></>)}
+            {draft.score != null && (
+              <>
+                <span>·</span>
+                <b className="inline-flex items-center gap-1 font-mono text-white">
+                  <Star size={12} className="fill-[#5BC5D4] text-[#5BC5D4]" /> {(draft.score / 2).toFixed(1)}
+                </b>
+              </>
+            )}
           </div>
 
           {/* Toggles */}
@@ -210,24 +218,13 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
               />
             </Field>
 
-            {/* Score - full width */}
+            {/* Rating - full width */}
             <div className="col-span-2">
-              <Field label="Score">
-                <div className="flex items-center gap-3">
-                  <span className="w-[60px] font-mono text-[24px] font-semibold tracking-[-0.03em] text-[#5BC5D4]">
-                    {draft.score ?? "—"}
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={10}
-                    step={1}
-                    value={draft.score ?? 0}
-                    onChange={(e) => patch({ score: Number(e.target.value) })}
-                    className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/[0.08] accent-[#38ADBE] outline-none [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#38ADBE] [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110"
-                  />
-                  <span className="w-8 text-right text-[12px] text-[#9A9AA3]">/10</span>
-                </div>
+              <Field label="Rating">
+                <StarRating
+                  value={draft.score}
+                  onChange={(score) => patch({ score })}
+                />
               </Field>
             </div>
 
