@@ -62,6 +62,14 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
   const starClick = () => {
     if (hoverStars != null) patch({ score: Math.round(hoverStars * 2) });
   };
+  const starKey = (e: React.KeyboardEvent) => {
+    const cur = draft.score ?? 0; // 0–10 internal
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); patch({ score: Math.min(10, cur + 1) }); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); const n = Math.max(0, cur - 1); patch({ score: n === 0 ? null : n }); }
+    else if (e.key === "Home") { e.preventDefault(); patch({ score: 1 }); }
+    else if (e.key === "End") { e.preventDefault(); patch({ score: 10 }); }
+    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); patch({ score: null }); }
+  };
 
   const togglePlat = () => {
     if (draft.platinum) {
@@ -257,10 +265,12 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
                   onMouseMove={starMove}
                   onMouseLeave={() => setHoverStars(null)}
                   onClick={starClick}
-                  className="relative cursor-pointer select-none text-[29px] leading-none"
+                  onKeyDown={starKey}
+                  tabIndex={0}
+                  className="relative cursor-pointer select-none rounded text-[29px] leading-none"
                   style={{ letterSpacing: "5px" }}
                   role="slider"
-                  aria-label="Rating"
+                  aria-label="Rating (arrow keys to adjust, Delete to clear)"
                   aria-valuemin={0}
                   aria-valuemax={5}
                   aria-valuenow={draft.score != null ? draft.score / 2 : 0}

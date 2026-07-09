@@ -30,12 +30,17 @@ export function BacklogClient() {
   const targeted = useMemo(() => backlog.filter((g) => g.targetPlat).length, [backlog]);
   const isPile = mode === "pile";
   const nB = backlog.length;
-  const pileH = isPile ? nB * 44 + 90 : Math.ceil(nB / 5) * 252 + 20;
+  const pileH = nB * 44 + 90;
 
   const moveToPlaying = (e: React.MouseEvent, g: Game) => {
     e.stopPropagation();
     updateGame({ ...g, status: "playing" });
     setHov(-1);
+  };
+
+  // shared keyboard handler for a case (open on Enter/Space)
+  const caseKeys = (g: Game) => (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenId(g.id); }
   };
 
   return (
@@ -61,71 +66,48 @@ export function BacklogClient() {
 
       {nB === 0 ? (
         <EmptyPile hasSearch={!!search.trim()} />
-      ) : (
+      ) : isPile ? (
+        /* ---- Pile: absolute physical stack ---- */
         <>
-          <div className="relative mx-auto max-w-[1000px] overflow-x-clip" style={{ height: pileH, transition: "height .65s cubic-bezier(.2,.8,.2,1)", marginTop: 34 }}>
+          <div className="relative mx-auto max-w-[900px] overflow-x-clip" style={{ height: pileH, transition: "height .65s cubic-bezier(.2,.8,.2,1)", marginTop: 34 }}>
             <div className="absolute bottom-[-6px] left-1/2 -translate-x-1/2" style={{ width: 640, maxWidth: "90%", height: 50, background: "radial-gradient(closest-side,rgba(185,229,235,.09),transparent)", filter: "blur(6px)" }} />
 
             {backlog.map((g, i) => {
               const h = hov === i;
               const j = J[i % J.length];
               const tint = g.tint ?? "#6B7C8E";
-              const pos: React.CSSProperties = isPile
-                ? {
+              return (
+                <div
+                  key={g.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${g.title}`}
+                  onMouseEnter={() => setHov(i)}
+                  onMouseLeave={() => setHov(-1)}
+                  onFocus={() => setHov(i)}
+                  onBlur={() => setHov(-1)}
+                  onClick={() => setOpenId(g.id)}
+                  onKeyDown={caseKeys(g)}
+                  className="absolute left-1/2 cursor-pointer overflow-visible"
+                  style={{
                     width: 340, height: 40,
                     marginLeft: -170 + j[0] + (h ? 30 : 0),
                     top: pileH - 74 - i * 44 - (h ? 4 : 0),
                     transform: `rotate(${j[1]}deg)${h ? " scale(1.05)" : ""}`,
                     zIndex: h ? 40 : i + 1,
-                  }
-                : {
-                    width: 168, height: 224,
-                    marginLeft: -464 + (i % 5) * 190,
-                    top: Math.floor(i / 5) * 252 + 10 - (h ? 10 : 0),
-                    transform: h ? "scale(1.04)" : "none",
-                    zIndex: h ? 40 : 1,
-                  };
-              return (
-                <div
-                  key={g.id}
-                  onMouseEnter={() => setHov(i)}
-                  onMouseLeave={() => setHov(-1)}
-                  onClick={() => setOpenId(g.id)}
-                  className="absolute left-1/2 cursor-pointer overflow-visible"
-                  style={{
-                    ...pos,
-                    borderRadius: isPile ? 8 : 13,
+                    borderRadius: 8,
                     background: "linear-gradient(160deg,#191D24,#0F1216)",
                     border: h ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.09)",
                     boxShadow: h ? "0 24px 50px rgba(0,0,0,.6)" : "0 14px 34px rgba(0,0,0,.45)",
                     transition: "all .65s cubic-bezier(.2,.8,.2,1)",
                   }}
                 >
-                  {/* Spine (pile mode) */}
-                  <div className="absolute inset-0 flex items-center gap-[11px] px-[15px]" style={{ opacity: isPile ? 1 : 0, transition: "opacity .4s" }}>
+                  <div className="absolute inset-0 flex items-center gap-[11px] px-[15px]">
                     <div className="h-[62%] w-[6px] rounded-[3px]" style={{ background: tint, boxShadow: `0 0 8px ${tint}66` }} />
                     <span className="truncate text-[13.5px] font-bold">{g.title}</span>
                     <span className="font-mono text-[10.5px] text-[color:var(--ink-faint)]">{g.year || ""}</span>
                     {g.targetPlat && <span className="text-[13px] text-[color:var(--ac)]">⌖</span>}
                   </div>
-
-                  {/* Face (shelf mode) */}
-                  <div
-                    className="absolute inset-0 flex flex-col justify-end p-[13px]"
-                    style={{
-                      opacity: isPile ? 0 : 1,
-                      transition: "opacity .4s",
-                      background: `radial-gradient(120% 80% at 25% 0%, ${tint}c9, ${tint}3d 50%, transparent 82%), repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px), linear-gradient(160deg,#20252D,#0E1115 75%)`,
-                    }}
-                  >
-                    {g.targetPlat && (
-                      <span className="absolute right-[9px] top-[9px] grid h-[21px] w-[21px] place-items-center rounded-full border border-[color:var(--ac)] bg-[rgba(10,11,13,0.5)] text-[12px] text-[color:var(--ac)]">⌖</span>
-                    )}
-                    <div className="font-mono text-[9.5px] tracking-[0.14em] text-white/50">{g.year || ""}</div>
-                    <div className="mt-1 font-display text-[16.5px] font-semibold leading-[1.1] tracking-[-0.01em] text-[#F0F4F5]">{g.title}</div>
-                  </div>
-
-                  {/* Move to playing (hover) */}
                   {h && (
                     <button
                       onClick={(e) => moveToPlaying(e, g)}
@@ -138,9 +120,56 @@ export function BacklogClient() {
               );
             })}
           </div>
-
           <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-[color:var(--ink-faint)]">
-            HOVER A CASE TO PULL IT FROM THE PILE · {isPile ? "FAN IT OUT WHEN THE GUILT GETS ORGANIZED" : "STACK IT BACK UP WHEN YOU MISS THE WEIGHT"}
+            HOVER A CASE TO PULL IT FROM THE PILE · FAN IT OUT WHEN THE GUILT GETS ORGANIZED
+          </p>
+        </>
+      ) : (
+        /* ---- Shelf: responsive grid ---- */
+        <>
+          <div className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 max-[640px]:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
+            {backlog.map((g, i) => {
+              const h = hov === i;
+              const tint = g.tint ?? "#6B7C8E";
+              return (
+                <div
+                  key={g.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${g.title}`}
+                  onMouseEnter={() => setHov(i)}
+                  onMouseLeave={() => setHov(-1)}
+                  onFocus={() => setHov(i)}
+                  onBlur={() => setHov(-1)}
+                  onClick={() => setOpenId(g.id)}
+                  onKeyDown={caseKeys(g)}
+                  className="relative flex aspect-[3/4] cursor-pointer flex-col justify-end overflow-hidden rounded-[13px] border p-[13px] transition-transform duration-300"
+                  style={{
+                    transform: h ? "translateY(-6px)" : "none",
+                    border: h ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.09)",
+                    boxShadow: h ? "0 22px 46px rgba(0,0,0,.55)" : "0 12px 28px rgba(0,0,0,.4)",
+                    background: `radial-gradient(120% 80% at 25% 0%, ${tint}c9, ${tint}3d 50%, transparent 82%), repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px), linear-gradient(160deg,#20252D,#0E1115 75%)`,
+                  }}
+                >
+                  {g.targetPlat && (
+                    <span className="absolute right-[9px] top-[9px] grid h-[21px] w-[21px] place-items-center rounded-full border border-[color:var(--ac)] bg-[rgba(10,11,13,0.5)] text-[12px] text-[color:var(--ac)]">⌖</span>
+                  )}
+                  <div className="font-mono text-[9.5px] tracking-[0.14em] text-white/50">{g.year || ""}</div>
+                  <div className="mt-1 font-display text-[16.5px] font-semibold leading-[1.1] tracking-[-0.01em] text-[#F0F4F5]">{g.title}</div>
+                  {h && (
+                    <button
+                      onClick={(e) => moveToPlaying(e, g)}
+                      className="absolute left-[13px] right-[13px] top-[13px] rounded-full border border-white/[0.16] bg-[color:var(--ac)] px-3 py-1.5 text-[11px] font-bold text-[color:var(--ac-ink)] shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+                    >
+                      ▶ Move to Playing
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-[color:var(--ink-faint)]">
+            FANNED OUT TO A SHELF · STACK IT BACK UP WHEN YOU MISS THE WEIGHT
           </p>
         </>
       )}
