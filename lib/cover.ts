@@ -27,6 +27,33 @@ const palette: Record<string, [string, string, string]> = {
   alanwake2:  ["#0d0d1a", "#3a6ac0", "AW2"],
 };
 
+function hslToHex(h: number, s: number, l: number): string {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = l / 100 - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * c)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+/**
+ * Deterministic muted tint (#RRGGBB) derived from a seed string.
+ * Used as the per-game glow/backdrop color in The Vault when a real
+ * dominant-color hasn't been extracted. Mid-dark and desaturated so it
+ * reads as "the room takes the game's color" rather than neon.
+ */
+export function tintFrom(seed: string): string {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (Math.imul(h, 31) + seed.charCodeAt(i)) >>> 0;
+  const hue = h % 360;
+  const sat = 34 + ((h >>> 8) % 22); // 34–56%
+  const light = 40 + ((h >>> 16) % 12); // 40–52%
+  return hslToHex(hue, sat, light);
+}
+
 export function generateCoverDataUri(key: string, title: string): string {
   const [bg, fg, glyph] = palette[key] ?? ["#1a1a1d", "#5a5a64", title.slice(0, 2).toUpperCase()];
   const fontSize = glyph.length > 3 ? 88 : 130;

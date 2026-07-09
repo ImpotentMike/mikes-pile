@@ -69,10 +69,12 @@ export function LibraryClient() {
 
   return (
     <>
-      <div className="pb-2 pt-7 text-[13px] tracking-[-0.005em] text-[#9A9AA3] max-[900px]:pt-4">
-        <span className="font-mono">{played.length}</span> played ·{" "}
-        <span className="font-mono">{platCount}</span> platinums ·{" "}
-        <span className="font-mono">{targeted}</span> targeted
+      <div className="pb-2 pt-7 font-mono text-[12px] tracking-[0.05em] text-[color:var(--ink-dim)] max-[900px]:pt-4">
+        <span className="tabular-nums text-[color:var(--ink)]">{played.length}</span> PLAYED
+        <span className="mx-2 opacity-30">·</span>
+        <span className="tabular-nums text-[color:var(--ink)]">{platCount}</span> PLATINUMS
+        <span className="mx-2 opacity-30">·</span>
+        <span className="tabular-nums text-[color:var(--ink)]">{targeted}</span> TARGETED
       </div>
 
       <FilterChips
@@ -102,7 +104,7 @@ export function LibraryClient() {
               {STATUS_LABEL[statusFilter]}{ratingLabel}
               {search.trim() && ` matching "${search}"`}
             </h2>
-            <span className="text-[13px] text-[#9A9AA3]">
+            <span className="font-mono text-[12px] text-[color:var(--ink-dim)]">
               {gridGames.length} {gridGames.length === 1 ? "title" : "titles"}
             </span>
           </div>

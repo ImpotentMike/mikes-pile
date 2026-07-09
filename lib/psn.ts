@@ -198,6 +198,12 @@ export async function runPsnSync(games: Game[]): Promise<PsnSyncResponse> {
 
     const changes: PsnSyncPatch["changes"] = {};
     if (psn.platinum !== game.platinum) changes.platinum = psn.platinum;
+    // Backfill the platinum date whenever it's earned but missing (covers both
+    // newly-earned plats and older ones from before platinumDate existed).
+    if (psn.platinum && !game.platinumDate && psn.progressUpdatedAt) {
+      changes.platinumDate = psn.progressUpdatedAt.slice(0, 10);
+    }
+    if (psn.progress !== (game.platProgress ?? 0)) changes.platProgress = psn.progress;
     if (psn.playtime > game.playtime) changes.playtime = psn.playtime;
     if (psn.firstPlayed && !game.started) {
       changes.started = psn.firstPlayed.slice(0, 10);

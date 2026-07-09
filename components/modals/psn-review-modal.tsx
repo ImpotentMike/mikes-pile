@@ -44,7 +44,7 @@ export function PsnReviewModal({ discovered, onClose, onConfirm }: PsnReviewModa
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 12, scale: 0.98 }}
         transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-        className="relative my-auto w-full max-w-[640px] overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#1A1A1D]"
+        className="relative my-auto w-full max-w-[640px] overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#111318]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -88,14 +88,14 @@ export function PsnReviewModal({ discovered, onClose, onConfirm }: PsnReviewModa
                 onClick={() => toggle(k)}
                 className={[
                   "group mx-3 flex cursor-pointer items-center gap-3.5 rounded-[10px] px-3 py-2.5 transition-colors",
-                  isPicked ? "bg-[#38ADBE]/[0.10]" : "hover:bg-[#222226]",
+                  isPicked ? "bg-[color-mix(in_srgb,var(--ac)_12%,transparent)]" : "hover:bg-[#222226]",
                 ].join(" ")}
               >
                 <div
                   className={[
                     "grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border transition-colors",
                     isPicked
-                      ? "border-[#38ADBE] bg-[#38ADBE] text-white"
+                      ? "border-[var(--ac)] bg-[var(--ac)] text-[color:var(--ac-ink)]"
                       : "border-white/[0.14] bg-transparent",
                   ].join(" ")}
                 >
@@ -137,7 +137,7 @@ export function PsnReviewModal({ discovered, onClose, onConfirm }: PsnReviewModa
           <button
             onClick={handleConfirm}
             disabled={picked.size === 0}
-            className="rounded-lg bg-[#38ADBE] px-4 py-2 text-[13px] font-semibold text-white transition-all hover:bg-[#5BC5D4] hover:-translate-y-px hover:shadow-[0_8px_24px_-8px_rgba(56,173,190,0.6)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:bg-[#38ADBE] disabled:hover:shadow-none"
+            className="rounded-lg bg-[var(--ac)] px-4 py-2 text-[13px] font-semibold text-[color:var(--ac-ink)] transition-all hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:brightness-100"
           >
             Add {picked.size > 0 ? picked.size : ""} to pile
           </button>

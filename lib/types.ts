@@ -1,5 +1,11 @@
 export type GameStatus = "playing" | "backlog" | "completed" | "dropped";
-export type GameMood = "loved" | "liked" | "meh" | null;
+
+/** Expressive collector moods (The Vault). Stored uppercase; null = unset. */
+export const MOODS = [
+  "OBSESSED", "EPIC", "ELECTRIC", "JOY", "PROUD", "TENDER", "SERENE",
+  "AWE", "MELANCHOLY", "HAUNTED", "TENSE", "LONELY", "DEFEATED", "SOMEDAY", "FRESH",
+] as const;
+export type GameMood = (typeof MOODS)[number] | null;
 
 export interface Game {
   id: string;
@@ -9,13 +15,20 @@ export interface Game {
   title: string;
   year: number;
   cover?: string | null;
+  /** Muted hex used for per-game glow/backdrop tint. Falls back to accent. */
+  tint?: string | null;
   status: GameStatus;
   platinum: boolean;
+  /** When the platinum was earned (ISO date). Drives the Vault ordering. */
+  platinumDate?: string | null;
+  /** Trophy completion 0–100 (from PSN sync), for the platinum hunt list. */
+  platProgress?: number | null;
   targetPlat: boolean;
   mood: GameMood;
   playtime: number;
   score: number | null;
-  difficulty: string;
+  /** 0–5 difficulty (0 = unset). */
+  difficulty: number;
   started: string | null;
   completed: string | null;
   note: string;
@@ -44,7 +57,9 @@ export interface PsnTitle {
 
 export interface PsnSyncPatch {
   id: string;
-  changes: Partial<Pick<Game, "platinum" | "playtime" | "started" | "completed">>;
+  changes: Partial<
+    Pick<Game, "platinum" | "platinumDate" | "platProgress" | "playtime" | "started" | "completed">
+  >;
 }
 
 export interface PsnDiscoveredTitle {

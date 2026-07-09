@@ -19,7 +19,7 @@ export function GameGrid({ games, filterKey, onOpen }: GameGridProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.15 }}
-        className="grid grid-cols-5 gap-6 max-[1200px]:grid-cols-4 max-[1200px]:gap-5 max-[900px]:grid-cols-3 max-[900px]:gap-4 max-[640px]:grid-cols-2 max-[640px]:gap-3.5"
+        className="grid grid-cols-[repeat(auto-fill,minmax(158px,1fr))] gap-[18px] [grid-auto-flow:dense] max-[640px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] max-[640px]:gap-3.5"
       >
         {games.map((g, i) => (
           <Card key={g.id} game={g} index={i} onOpen={onOpen} />

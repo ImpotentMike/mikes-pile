@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Crosshair } from "lucide-react";
 import type { Game } from "@/lib/types";
 import { formatDateShort } from "@/lib/utils";
 import { generateCoverDataUri } from "@/lib/cover";
@@ -13,139 +12,142 @@ interface HeroProps {
   onEditNote: (id: string, note: string) => void;
 }
 
+const Slash = () => <span className="opacity-30">/</span>;
+
 export function Hero({ game, onOpen, onEditNote }: HeroProps) {
-  const [editing, setEditing] = useState(false);
+  const [prevId, setPrevId] = useState(game.id);
   const [localNote, setLocalNote] = useState(game.note ?? "");
   const [coverSrc, setCoverSrc] = useState(game.cover ?? generateCoverDataUri(game.key, game.title));
+  const tiltRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // Reset editable/local state when the featured game changes (during render, not an effect)
+  if (prevId !== game.id) {
+    setPrevId(game.id);
     setLocalNote(game.note ?? "");
-  }, [game.id, game.note]);
+    setCoverSrc(game.cover ?? generateCoverDataUri(game.key, game.title));
+  }
 
-  const save = () => {
-    onEditNote(game.id, localNote);
-    setEditing(false);
+  const tint = game.tint ?? "#6B7C8E";
+
+  const commit = () => {
+    if (localNote !== game.note) onEditNote(game.id, localNote);
+  };
+
+  const onMove = (e: React.MouseEvent) => {
+    const w = tiltRef.current;
+    if (!w) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    w.style.transition = "none"; // track 1:1 while moving
+    w.style.transform = `rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 5).toFixed(2)}deg)`;
+  };
+  const onLeave = () => {
+    if (tiltRef.current) {
+      tiltRef.current.style.transition = "transform .35s ease-out"; // animate reset only
+      tiltRef.current.style.transform = "";
+    }
   };
 
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="relative mb-14 mt-2 min-h-[540px] cursor-pointer overflow-hidden rounded-[20px] border border-white/[0.08] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]"
-      style={{ height: "min(640px, 72vh)" }}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest(".hero-note-zone")) return;
-        onOpen(game.id);
-      }}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className="relative flex min-h-[530px] flex-wrap items-center overflow-hidden border-b border-white/[0.06]"
     >
-      {/* Background */}
+      {/* Tint backdrops */}
       <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${coverSrc})` }}
-        onError={() => setCoverSrc(generateCoverDataUri(game.key, game.title))}
-      >
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0F0F10]/92 via-[#0F0F10]/60 to-[#0F0F10]/10 max-[900px]:bg-gradient-to-t max-[900px]:from-[#0F0F10]/95 max-[900px]:via-[#0F0F10]/50 max-[900px]:to-[#0F0F10]/0" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0F0F10]/60 via-transparent to-transparent max-[900px]:hidden" />
-      </div>
-
-      {/* Cover tile (right side, desktop) */}
+        className="absolute"
+        style={{
+          inset: -70,
+          background: `radial-gradient(85% 110% at 74% 10%, ${tint}4d, transparent 62%), radial-gradient(55% 75% at 10% 90%, ${tint}24, transparent 60%), linear-gradient(110deg,#0C0E12,#0A0B0D 60%)`,
+        }}
+      />
       <div
-        className="absolute right-14 top-1/2 z-[1] hidden aspect-[3/4] w-[300px] -translate-y-1/2 overflow-hidden rounded-[14px] border border-white/[0.14] bg-cover bg-center shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)] min-[901px]:block"
-        style={{ backgroundImage: `url(${coverSrc})` }}
+        className="pointer-events-none absolute"
+        style={{ right: "4%", top: "-12%", width: 580, height: "132%", background: `radial-gradient(closest-side, ${tint}3a, transparent 70%)`, filter: "blur(70px)" }}
       />
 
-      {/* Content */}
-      <div className="absolute inset-0 z-[2] flex flex-col justify-between p-11 max-[900px]:p-6">
-        <div>
-          {/* Eyebrow */}
-          <div className="mb-3.5 inline-flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#9A9AA3]">
-            <span className="h-2 w-2 animate-[pulse_2.2s_ease_infinite] rounded-full bg-[#34C77B] shadow-[0_0_0_0_rgba(52,199,123,0.6)]" />
-            Now Playing
-          </div>
+      {/* Left — content */}
+      <div className="relative z-[2] flex max-w-[660px] flex-col gap-[19px] px-[clamp(20px,5vw,64px)] py-[54px]">
+        <div className="flex items-center gap-2.5">
+          <span className="h-[7px] w-[7px] rounded-full bg-[#3DDC84] shadow-[0_0_10px_#3DDC84]" style={{ animation: "vPulse 2.2s ease-in-out infinite" }} />
+          <span className="font-mono text-[11px] tracking-[0.22em] text-[color:var(--ink-dim)]">NOW PLAYING</span>
+        </div>
 
-          {/* Title */}
-          <h1 className="max-w-[720px] font-display text-[80px] font-extrabold leading-[0.94] tracking-[-0.045em] text-balance max-[900px]:text-[40px]">
+        <div className="overflow-hidden pb-1">
+          <h1
+            className="font-display font-bold tracking-[-0.035em] text-balance"
+            style={{ margin: 0, fontSize: "clamp(50px,6.5vw,98px)", lineHeight: 0.97, animation: "vUp .95s cubic-bezier(.2,.8,.2,1) .08s both" }}
+          >
             {game.title}
           </h1>
-
-          {/* Meta */}
-          <div className="mt-3.5 flex flex-wrap gap-7 text-[14px] text-[#9A9AA3] max-[900px]:gap-3 max-[900px]:text-[12px]">
-            <span><b className="font-mono font-medium tracking-[-0.02em] text-[#EDEDEF]">{game.playtime}h</b> played</span>
-            <span>Started <b className="font-mono font-medium tracking-[-0.02em] text-[#EDEDEF]">{formatDateShort(game.started)}</b></span>
-            {game.difficulty && <span>Difficulty <b className="font-semibold text-[#EDEDEF]">{game.difficulty}</b></span>}
-            {game.targetPlat && (
-              <span className="text-[#D4F0F4]">
-                <Crosshair size={13} className="mr-1 inline -mt-0.5" />
-                <b>Targeting plat</b>
-              </span>
-            )}
-          </div>
-
-          {/* Note */}
-          <div className="hero-note-zone mt-[22px] max-w-[520px] max-[900px]:max-w-full">
-            {!editing ? (
-              <div
-                className="flex gap-3 rounded-[12px] border border-white/[0.08] bg-black/45 px-4 py-3.5 text-[13.5px] leading-relaxed text-[#9A9AA3] backdrop-blur-[8px]"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <span className="shrink-0 font-semibold tracking-[-0.005em] text-[#D4F0F4]">Next up —</span>
-                <span className="flex-1">{game.note || "Add a note about where you left off…"}</span>
-                <button
-                  className="ml-2 text-[12px] text-[#9A9AA3] hover:text-[#EDEDEF] transition-colors"
-                  onClick={(e) => { e.stopPropagation(); setEditing(true); }}
-                >
-                  Edit
-                </button>
-              </div>
-            ) : (
-              <div
-                className="flex gap-3 rounded-[12px] border border-white/[0.08] bg-black/45 p-3.5 backdrop-blur-[8px]"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <textarea
-                  className="min-h-[70px] flex-1 resize-y bg-transparent text-[13.5px] leading-relaxed text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none"
-                  value={localNote}
-                  onChange={(e) => setLocalNote(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save(); }}
-                  autoFocus
-                  placeholder="Where did you leave off?"
-                />
-                <div className="flex flex-col gap-1.5">
-                  <button
-                    className="rounded-lg bg-[#38ADBE] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#5BC5D4] transition-colors"
-                    onClick={save}
-                  >
-                    Save
-                  </button>
-                  <button
-                    className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-[12px] font-semibold text-[#9A9AA3] hover:border-white/[0.14] hover:text-[#EDEDEF] transition-colors"
-                    onClick={() => { setEditing(false); setLocalNote(game.note ?? ""); }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Bottom row */}
-        <div className="flex items-end justify-between gap-6">
-          <div className="flex items-center gap-2.5">
-            <span className="h-[7px] w-[7px] rounded-full bg-[#34C77B] shadow-[0_0_6px_rgba(52,199,123,0.5)]" />
-            <span className="text-[13px] text-[#9A9AA3]">
-              Status: <b className="font-semibold text-white">Playing</b>
-            </span>
-          </div>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12.5px] tracking-[0.05em] text-[color:var(--ink-dim)]">
+          <span>{game.playtime}H PLAYED</span>
+          <Slash />
+          <span>STARTED {(formatDateShort(game.started) || "—").toUpperCase()}</span>
+          {game.difficulty > 0 && (<><Slash /><span>DIFF {game.difficulty}/5</span></>)}
+          {game.targetPlat && (<><Slash /><span className="text-[color:var(--ac)]">⌖ TARGETING PLATINUM</span></>)}
+        </div>
+
+        {/* Next up — editable */}
+        <div className="flex max-w-[480px] items-center gap-3 rounded-[14px] border border-white/[0.08] bg-white/[0.04] px-[17px] py-[13px] backdrop-blur-[10px]">
+          <span className="whitespace-nowrap font-mono text-[10.5px] tracking-[0.16em] text-[color:var(--ink-faint)]">NEXT UP —</span>
+          <input
+            value={localNote}
+            onChange={(e) => setLocalNote(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+            placeholder="Where did you leave off?"
+            className="min-w-0 flex-1 border-none bg-transparent text-[14px] text-[color:var(--ink)] outline-none placeholder:text-[color:var(--ink-faint)]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
           {game.youtube && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-black/55 px-3.5 py-2 text-[12.5px] font-medium text-[#EDEDEF] backdrop-blur-[8px]">
-              <span className="grid h-[18px] w-[18px] place-items-center rounded-[4px] bg-[#FF0033] text-white text-[10px]">▶</span>
-              Clip saved{game.clipTitle ? ` — ${game.clipTitle}` : ""}
+            <span className="inline-flex items-center gap-[7px] rounded-full border border-white/[0.1] bg-white/[0.05] px-[13px] py-[7px] text-[12px] text-[color:var(--ink-dim)]">
+              <span className="text-[10px] text-[#FF5C5C]">▶</span> Clip saved
             </span>
           )}
+          <button
+            onClick={() => onOpen(game.id)}
+            className="rounded-full border border-white/[0.12] bg-transparent px-[15px] py-2 text-[12.5px] text-[color:var(--ink-dim)] transition-colors hover:bg-white/[0.07] hover:text-white"
+          >
+            Open chamber →
+          </button>
         </div>
       </div>
-    </motion.div>
+
+      {/* Right — 3D floating cover */}
+      <div className="relative z-[2] ml-auto mr-[6%] max-[900px]:mx-auto" style={{ perspective: "1100px", padding: "36px 12px 52px" }}>
+        <div ref={tiltRef} data-h3d style={{ transformStyle: "preserve-3d", transition: "transform .35s ease-out" }}>
+          <div style={{ transformStyle: "preserve-3d", animation: "vDrift 7.5s ease-in-out infinite" }}>
+            <div
+              onClick={() => onOpen(game.id)}
+              className="relative cursor-pointer"
+              style={{ width: 296, height: 396, borderRadius: 14, transformStyle: "preserve-3d", boxShadow: "0 44px 90px rgba(0,0,0,.62)" }}
+            >
+              {/* Spine */}
+              <div style={{ position: "absolute", left: 1, top: 6, bottom: 6, width: 26, background: `linear-gradient(90deg,#04060A,${tint}40)`, transformOrigin: "left center", transform: "rotateY(80deg)", borderRadius: 3 }} />
+              {/* Face — real cover */}
+              <div
+                className="absolute inset-0 overflow-hidden bg-cover bg-center"
+                style={{ borderRadius: 14, border: "1px solid rgba(255,255,255,.13)", backgroundImage: `url("${coverSrc}")` }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- sr-only probe for background-image load failure */}
+                <img src={coverSrc} alt="" className="sr-only" onError={() => setCoverSrc(generateCoverDataUri(game.key, game.title))} />
+                <div className="pointer-events-none absolute" style={{ top: "-20%", bottom: "-20%", left: 0, width: "36%", background: "linear-gradient(105deg,transparent,rgba(255,255,255,.15),transparent)", animation: "vSweep 6s ease-in-out infinite" }} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute" style={{ left: "10%", right: "10%", bottom: 14, height: 30, background: "radial-gradient(closest-side,rgba(0,0,0,.68),transparent)", filter: "blur(10px)" }} />
+      </div>
+    </motion.section>
   );
 }

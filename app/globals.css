@@ -4,10 +4,35 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Cabinet Grotesk", "Satoshi", -apple-system, system-ui, sans-serif;
+  --font-display: "Clash Display", "Satoshi", -apple-system, system-ui, sans-serif;
   --font-ui: "Satoshi", -apple-system, system-ui, sans-serif;
   --font-mono: var(--font-mono);
 }
+
+/* ---- The Vault palette ---------------------------------------------------
+   Accent (--ac) is swappable at runtime via <body data-accent>. Platinum is
+   the icy brushed-metal family; gold is reserved for ratings + "year". ----- */
+:root {
+  --void: #0A0B0D;
+  --panel: #111318;
+  --raised: #181B22;
+  --ink: #E9EEF0;
+  --ink-dim: rgba(233, 238, 240, 0.55);
+  --ink-faint: rgba(233, 238, 240, 0.32);
+  --hairline: rgba(255, 255, 255, 0.08);
+
+  --ac: #0FB5A6;          /* Vault Jade (default) */
+  --ac-ink: #06231F;      /* readable ink on the accent */
+  --gold: #E7B85C;
+  --plat-1: #EDF7F8;
+  --plat-2: #A9CCD2;
+  --plat-3: #D2ECF0;
+  --danger: #FF6E5A;
+  --playing: #3DDC84;
+}
+
+body[data-accent="violet"] { --ac: #7C5CFF; --ac-ink: #0B0620; }
+body[data-accent="ember"]  { --ac: #FF6A3D; --ac-ink: #2A0A02; }
 
 @layer base {
   *,
@@ -18,18 +43,46 @@
     padding: 0;
   }
 
+  html {
+    scrollbar-color: #2A2F38 var(--void);
+  }
+
   html,
   body {
-    background: #0F0F10;
-    color: #EDEDEF;
+    background: var(--void);
+    color: var(--ink);
     font-family: "Satoshi", -apple-system, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
+  a {
+    color: var(--ac);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--plat-3);
+  }
+
+  input, textarea, button, select {
+    font: inherit;
+    color: inherit;
+    outline: none;
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--ink-faint);
+  }
+
+  /* Keyboard focus ring — restored for keyboard users despite the reset above */
+  :focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
   ::selection {
-    background: #38ADBE;
-    color: white;
+    background: color-mix(in srgb, var(--ac) 40%, transparent);
+    color: #fff;
   }
 
   ::-webkit-scrollbar {
@@ -46,12 +99,35 @@
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.15);
   }
+
+  /* Vignette — frames the vault in shadow */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    box-shadow: inset 0 0 220px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Film grain — subtle texture, toggleable via data-grain="off" */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  body[data-grain="off"]::after {
+    display: none;
+  }
 }
 
 @layer utilities {
   .font-display {
-    font-family: "Cabinet Grotesk", "Satoshi", -apple-system, system-ui, sans-serif;
-    font-feature-settings: "ss01";
+    font-family: "Clash Display", "Satoshi", -apple-system, system-ui, sans-serif;
   }
 
   .font-mono {
@@ -59,21 +135,49 @@
     font-feature-settings: "tnum", "zero";
     letter-spacing: -0.02em;
   }
+
+  /* brushed-platinum surface — plat pill, platinum banner, shelves */
+  .surface-platinum {
+    background: linear-gradient(180deg, #EDF7F8, #A9CCD2 55%, #D2ECF0);
+    color: #15262B;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -3px 5px rgba(20, 40, 46, 0.28),
+      0 4px 14px rgba(0, 0, 0, 0.4);
+  }
 }
 
-/* Platinum breathing glow animation */
+/* ---- Vault keyframes ----------------------------------------------------- */
+@keyframes vSpin   { to { transform: rotateY(360deg); } }
+@keyframes vDrift  { 0%,100% { transform: translateY(0) rotateY(-17deg) rotateX(3deg); } 50% { transform: translateY(-12px) rotateY(-10deg) rotateX(1deg); } }
+@keyframes vPulse  { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes vUp     { from { transform: translateY(112%); } to { transform: translateY(0); } }
+@keyframes vFadeUp { from { opacity: 0; transform: translateY(22px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes vBreathe{ 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes vSweep  { 0% { transform: translateX(-140%) skewX(-16deg); } 60%,100% { transform: translateX(320%) skewX(-16deg); } }
+@keyframes vBurst  { 0% { opacity: 0; transform: translate(-50%,-50%) scale(0.15); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(3); } }
+@keyframes vSpark  { 0% { opacity: 0; transform: translate(0,0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
+@keyframes vBeam   { 0%,100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+@keyframes vMat    { 0% { opacity: 0; transform: translateY(26px) scale(0.5); } 18% { opacity: 1; } 60% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-10px) scale(0.92); } }
+
+/* Legacy names kept so existing components animate until migrated */
 @keyframes breathe {
-  0%, 100% {
-    box-shadow: 0 0 0 1px rgba(185, 229, 235, 0.18), 0 0 24px -10px rgba(185, 229, 235, 0.28);
-  }
-  50% {
-    box-shadow: 0 0 0 1px rgba(185, 229, 235, 0.26), 0 0 34px -6px rgba(185, 229, 235, 0.48);
-  }
+  0%,100% { box-shadow: 0 0 0 1px rgba(185,229,235,.18), 0 0 24px -10px rgba(185,229,235,.28); }
+  50%     { box-shadow: 0 0 0 1px rgba(185,229,235,.26), 0 0 34px -6px rgba(185,229,235,.48); }
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52,199,123,.6); }
+  70%  { box-shadow: 0 0 0 12px rgba(52,199,123,0); }
+  100% { box-shadow: 0 0 0 0 rgba(52,199,123,0); }
 }
 
-/* Now Playing pulse */
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(52, 199, 123, 0.6); }
-  70% { box-shadow: 0 0 0 12px rgba(52, 199, 123, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(52, 199, 123, 0); }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

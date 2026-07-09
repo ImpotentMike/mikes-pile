@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useMemo, useState } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { useGameStore } from "@/store/game-store";
 import { useToast } from "@/hooks/use-toast";
 import { useKeyboard } from "@/hooks/use-keyboard";
@@ -13,9 +13,10 @@ import type {
   PsnDiscoveredTitle,
   PsnSyncResponse,
 } from "@/lib/types";
-import { generateCoverDataUri } from "@/lib/cover";
+import { generateCoverDataUri, tintFrom } from "@/lib/cover";
 
 import { TopBar } from "@/components/layout/top-bar";
+import { Onboarding } from "@/components/onboarding";
 import { Toast } from "@/components/ui/toast";
 import { AddGameModal } from "@/components/modals/add-game-modal";
 import { DetailModal } from "@/components/modals/detail-modal";
@@ -41,6 +42,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const setSearch = useGameStore((s) => s.setSearch);
   const setOpenId = useGameStore((s) => s.setOpenId);
   const applyPsnPatches = useGameStore((s) => s.applyPsnPatches);
+  const accent = useGameStore((s) => s.accent);
+  const grain = useGameStore((s) => s.grain);
+
+  // Reflect theme settings onto <body> so the accent (--ac) + grain overlay apply globally.
+  useEffect(() => {
+    document.body.dataset.accent = accent;
+    document.body.dataset.grain = grain ? "on" : "off";
+  }, [accent, grain]);
 
   const { toast, showToast } = useToast();
   const [isSyncing, setIsSyncing] = useState(false);
@@ -75,13 +84,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       title: r.title,
       year: r.year,
       cover: r.cover ?? generateCoverDataUri(r.title.toLowerCase(), r.title),
+      tint: tintFrom(r.title.toLowerCase()),
       status: "backlog",
       platinum: false,
+      platinumDate: null,
+      platProgress: null,
       targetPlat: false,
       mood: null,
       playtime: 0,
       score: null,
-      difficulty: "",
+      difficulty: 0,
       started: null,
       completed: null,
       note: "",
@@ -102,13 +114,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       title: t.title,
       year: t.year,
       cover: t.cover ?? generateCoverDataUri(t.title.toLowerCase(), t.title),
+      tint: tintFrom(t.title.toLowerCase()),
       status: t.playMinutes > 0 ? "playing" : "backlog",
       platinum: false,
+      platinumDate: null,
+      platProgress: null,
       targetPlat: false,
       mood: null,
       playtime: Math.round(t.playMinutes / 60),
       score: null,
-      difficulty: "",
+      difficulty: 0,
       started: null,
       completed: null,
       note: "",
@@ -165,13 +180,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       title: t.title,
       year: 0,
       cover: t.iconUrl ?? generateCoverDataUri(t.title.toLowerCase(), t.title),
+      tint: tintFrom(t.title.toLowerCase()),
       status: t.progress === 100 ? "completed" : t.playtime > 0 ? "playing" : "backlog",
       platinum: t.platinum,
+      platinumDate: t.platinum && t.lastPlayed ? t.lastPlayed.slice(0, 10) : null,
+      platProgress: t.progress,
       targetPlat: false,
       mood: null,
       playtime: t.playtime,
       score: null,
-      difficulty: "",
+      difficulty: 0,
       started: t.firstPlayed ? t.firstPlayed.slice(0, 10) : null,
       completed: t.progress === 100 && t.lastPlayed ? t.lastPlayed.slice(0, 10) : null,
       note: "",
@@ -184,22 +202,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     showToast(`Added ${newGames.length} from PSN`);
   };
 
-  return (
-    <>
-      <TopBar
-        platCount={platCount}
-        searchValue={search}
-        onSearch={setSearch}
-        onAdd={() => setOpenId("__add__")}
-        onSync={handleSync}
-        isSyncing={isSyncing}
-        searchRef={searchRef}
-        searchPlaceholder={SEARCH_PLACEHOLDER[pathname] ?? "Search…"}
-      />
+  const isEmpty = games.length === 0;
 
-      <main className="mx-auto max-w-[1440px] px-10 pb-[120px] max-[900px]:px-5">
-        {children}
-      </main>
+  return (
+    <MotionConfig reducedMotion="user">
+      {isEmpty ? (
+        <Onboarding
+          onAdd={() => setOpenId("__add__")}
+          onSync={handleSync}
+          isSyncing={isSyncing}
+        />
+      ) : (
+        <>
+          <TopBar
+            platCount={platCount}
+            searchValue={search}
+            onSearch={setSearch}
+            onAdd={() => setOpenId("__add__")}
+            onSync={handleSync}
+            isSyncing={isSyncing}
+            searchRef={searchRef}
+            searchPlaceholder={SEARCH_PLACEHOLDER[pathname] ?? "Search…"}
+          />
+
+          <main className="mx-auto max-w-[1440px] px-10 pb-[120px] max-[900px]:px-5">
+            {children}
+          </main>
+        </>
+      )}
 
       <AnimatePresence>
         {isAddOpen && (
@@ -233,6 +263,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       <Toast text={toast.text} show={toast.show} />
-    </>
+    </MotionConfig>
   );
 }

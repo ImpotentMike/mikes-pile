@@ -5,7 +5,7 @@ import { AlertCircle, RefreshCw, Plus, Check } from "lucide-react";
 import { useGameStore } from "@/store/game-store";
 import { useToast } from "@/hooks/use-toast";
 import { Toast } from "@/components/ui/toast";
-import { generateCoverDataUri } from "@/lib/cover";
+import { generateCoverDataUri, tintFrom } from "@/lib/cover";
 import type { Game, RawgSearchResult } from "@/lib/types";
 
 type RawgState =
@@ -49,6 +49,7 @@ export function GeneralClient() {
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- debounced RAWG fetch synchronizes with an external API
   useEffect(() => { fetchRawg(debounced); }, [debounced, fetchRawg]);
 
   const handleAdd = (r: RawgSearchResult) => {
@@ -60,13 +61,16 @@ export function GeneralClient() {
       title: r.title,
       year: r.year,
       cover: r.cover ?? generateCoverDataUri(r.title.toLowerCase(), r.title),
+      tint: tintFrom(r.title.toLowerCase()),
       status: "backlog",
       platinum: false,
+      platinumDate: null,
+      platProgress: null,
       targetPlat: false,
       mood: null,
       playtime: 0,
       score: null,
-      difficulty: "",
+      difficulty: 0,
       started: null,
       completed: null,
       note: "",
@@ -162,8 +166,9 @@ function BrowseCard({
     <div className="group flex flex-col">
       <div
         className="relative aspect-[3/4] overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#222226] bg-cover bg-center transition-all duration-300 group-hover:border-white/[0.14] group-hover:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] group-hover:-translate-y-1"
-        style={{ backgroundImage: `url(${coverSrc})` }}
+        style={{ backgroundImage: `url("${coverSrc}")` }}
       >
+        {/* eslint-disable-next-line @next/next/no-img-element -- sr-only probe for background-image load failure */}
         <img
           src={coverSrc}
           alt=""
@@ -185,7 +190,7 @@ function BrowseCard({
               "inline-flex items-center gap-1.5 rounded-[7px] border px-2.5 py-1 text-[11.5px] font-semibold transition-all",
               added
                 ? "border-[#34C77B]/30 bg-[#34C77B]/15 text-[#34C77B] cursor-default"
-                : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] hover:border-[#38ADBE] hover:bg-[#38ADBE] hover:text-white",
+                : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] hover:border-[var(--ac)] hover:bg-[var(--ac)] hover:text-[color:var(--ac-ink)]",
             ].join(" ")}
           >
             {added ? (
@@ -205,9 +210,9 @@ function SkeletonGrid() {
     <div className="grid grid-cols-5 gap-6 max-[1200px]:grid-cols-4 max-[1200px]:gap-5 max-[900px]:grid-cols-3 max-[900px]:gap-4 max-[640px]:grid-cols-2 max-[640px]:gap-3.5">
       {Array.from({ length: 10 }).map((_, i) => (
         <div key={i} className="flex flex-col">
-          <div className="aspect-[3/4] animate-pulse rounded-[10px] bg-[#1A1A1D]" />
-          <div className="mt-3 h-3.5 w-3/4 animate-pulse rounded bg-[#1A1A1D]" />
-          <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-[#1A1A1D]" />
+          <div className="aspect-[3/4] animate-pulse rounded-[10px] bg-[#14171d]" />
+          <div className="mt-3 h-3.5 w-3/4 animate-pulse rounded bg-[#14171d]" />
+          <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-[#14171d]" />
         </div>
       ))}
     </div>

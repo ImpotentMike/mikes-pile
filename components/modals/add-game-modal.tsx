@@ -97,9 +97,11 @@ export function AddGameModal({
     }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- debounced RAWG fetch synchronizes with an external API
   useEffect(() => { fetchRawg(debouncedQuery); }, [debouncedQuery, fetchRawg]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lazy PSN fetch on tab switch synchronizes with an external API
     if (tab === "psn" && psnState.status === "idle") fetchPsn();
     if (tab === "rawg") inputRef.current?.focus();
   }, [tab, psnState.status, fetchPsn]);
@@ -133,7 +135,7 @@ export function AddGameModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 12, scale: 0.98 }}
         transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-        className="relative my-auto w-full max-w-[560px] overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#1A1A1D]"
+        className="relative my-auto w-full max-w-[560px] overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#111318]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -160,7 +162,7 @@ export function AddGameModal({
               className={[
                 "rounded-[8px] px-3 py-1.5 text-[12px] font-semibold transition-colors",
                 tab === t
-                  ? "bg-[#38ADBE] text-white"
+                  ? "bg-[var(--ac)] text-[color:var(--ac-ink)]"
                   : "border border-white/[0.08] bg-[#222226] text-[#9A9AA3] hover:text-[#EDEDEF]",
               ].join(" ")}
             >
@@ -175,14 +177,14 @@ export function AddGameModal({
           {tab === "rawg" ? (
             <input
               ref={inputRef}
-              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[#38ADBE]"
+              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[color:var(--ac)]"
               placeholder="Search for a game…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           ) : (
             <input
-              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[#38ADBE]"
+              className="w-full rounded-[10px] border border-white/[0.08] bg-[#101013] py-3 pl-11 pr-4 text-[15px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-colors focus:border-[color:var(--ac)]"
               placeholder="Filter your PSN library…"
               value={psnQuery}
               onChange={(e) => setPsnQuery(e.target.value)}
@@ -239,7 +241,7 @@ export function AddGameModal({
                       "self-center rounded-[8px] border px-3 py-1.5 text-[12px] font-semibold transition-all",
                       isAdded
                         ? "border-[#34C77B]/30 bg-[#34C77B]/15 text-[#34C77B]"
-                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[#38ADBE] group-hover:bg-[#38ADBE] group-hover:text-white",
+                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[var(--ac)] group-hover:bg-[var(--ac)] group-hover:text-[color:var(--ac-ink)]",
                     ].join(" ")}>
                       {isAdded ? "Added ✓" : "+ Add"}
                     </div>
@@ -310,7 +312,7 @@ export function AddGameModal({
                       "self-center rounded-[8px] border px-3 py-1.5 text-[12px] font-semibold transition-all",
                       isAdded
                         ? "border-[#34C77B]/30 bg-[#34C77B]/15 text-[#34C77B]"
-                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[#38ADBE] group-hover:bg-[#38ADBE] group-hover:text-white",
+                        : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] group-hover:border-[var(--ac)] group-hover:bg-[var(--ac)] group-hover:text-[color:var(--ac-ink)]",
                     ].join(" ")}>
                       {isAdded ? "Added ✓" : "+ Add"}
                     </div>

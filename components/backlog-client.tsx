@@ -1,15 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
-import { Search } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useGameStore } from "@/store/game-store";
-import { GameGrid } from "@/components/game/game-grid";
+import type { Game } from "@/lib/types";
+
+// jitter [marginX, rotateDeg] per stacked case
+const J: [number, number][] = [
+  [-8, -2.4], [6, 1.8], [-14, 3.1], [10, -1.2], [-3, 2.2], [12, -2.8],
+  [-10, 1.4], [4, -3.4], [-6, 2.8], [8, -1.6], [-12, 2], [9, -2.2],
+];
 
 export function BacklogClient() {
   const games = useGameStore((s) => s.games);
   const search = useGameStore((s) => s.search);
   const setOpenId = useGameStore((s) => s.setOpenId);
+  const updateGame = useGameStore((s) => s.updateGame);
+
+  const [mode, setMode] = useState<"pile" | "shelf">("pile");
+  const [hov, setHov] = useState(-1);
 
   const backlog = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -19,55 +28,141 @@ export function BacklogClient() {
   }, [games, search]);
 
   const targeted = useMemo(() => backlog.filter((g) => g.targetPlat).length, [backlog]);
+  const isPile = mode === "pile";
+  const nB = backlog.length;
+  const pileH = isPile ? nB * 44 + 90 : Math.ceil(nB / 5) * 252 + 20;
+
+  const moveToPlaying = (e: React.MouseEvent, g: Game) => {
+    e.stopPropagation();
+    updateGame({ ...g, status: "playing" });
+    setHov(-1);
+  };
 
   return (
     <>
-      <div className="pb-2 pt-7 text-[13px] tracking-[-0.005em] text-[#9A9AA3] max-[900px]:pt-4">
-        <span className="font-mono">{backlog.length}</span> in the pile ·{" "}
-        <span className="font-mono">{targeted}</span> targeted for platinum
+      <div className="flex flex-wrap items-end gap-[22px] pt-[46px]">
+        <div>
+          <div className="font-mono text-[11px] tracking-[0.22em] text-[color:var(--ink-dim)]">BACKLOG</div>
+          <h2 className="mt-2 font-display text-[clamp(40px,5vw,60px)] font-bold leading-none tracking-[-0.03em]">The Pile</h2>
+        </div>
+        <div className="pb-[9px] font-mono text-[12px] tracking-[0.05em] text-[color:var(--ink-dim)]">
+          {nB} in the pile · {targeted} targeted for platinum
+        </div>
+        <div className="flex-1" />
+        {nB > 0 && (
+          <button
+            onClick={() => { setMode(isPile ? "shelf" : "pile"); setHov(-1); }}
+            className="rounded-[12px] border border-white/[0.12] bg-white/[0.05] px-[17px] py-2.5 text-[13px] font-medium text-[color:var(--ink)] transition-colors hover:bg-white/[0.09]"
+          >
+            {isPile ? "⇅ Fan out to shelf" : "⇅ Back to the pile"}
+          </button>
+        )}
       </div>
 
-      <div className="mb-4 mt-4 flex items-baseline justify-between">
-        <h2 className="font-display text-[20px] font-bold tracking-[-0.02em]">
-          Backlog
-          {search.trim() && ` matching "${search}"`}
-        </h2>
-        <span className="text-[13px] text-[#9A9AA3]">
-          {backlog.length} {backlog.length === 1 ? "title" : "titles"}
-        </span>
-      </div>
-
-      {backlog.length > 0 ? (
-        <GameGrid
-          games={backlog}
-          filterKey={`backlog-${search}`}
-          onOpen={setOpenId}
-        />
+      {nB === 0 ? (
+        <EmptyPile hasSearch={!!search.trim()} />
       ) : (
-        <EmptyBacklog hasSearch={!!search.trim()} />
+        <>
+          <div className="relative mx-auto max-w-[1000px] overflow-x-clip" style={{ height: pileH, transition: "height .65s cubic-bezier(.2,.8,.2,1)", marginTop: 34 }}>
+            <div className="absolute bottom-[-6px] left-1/2 -translate-x-1/2" style={{ width: 640, maxWidth: "90%", height: 50, background: "radial-gradient(closest-side,rgba(185,229,235,.09),transparent)", filter: "blur(6px)" }} />
+
+            {backlog.map((g, i) => {
+              const h = hov === i;
+              const j = J[i % J.length];
+              const tint = g.tint ?? "#6B7C8E";
+              const pos: React.CSSProperties = isPile
+                ? {
+                    width: 340, height: 40,
+                    marginLeft: -170 + j[0] + (h ? 30 : 0),
+                    top: pileH - 74 - i * 44 - (h ? 4 : 0),
+                    transform: `rotate(${j[1]}deg)${h ? " scale(1.05)" : ""}`,
+                    zIndex: h ? 40 : i + 1,
+                  }
+                : {
+                    width: 168, height: 224,
+                    marginLeft: -464 + (i % 5) * 190,
+                    top: Math.floor(i / 5) * 252 + 10 - (h ? 10 : 0),
+                    transform: h ? "scale(1.04)" : "none",
+                    zIndex: h ? 40 : 1,
+                  };
+              return (
+                <div
+                  key={g.id}
+                  onMouseEnter={() => setHov(i)}
+                  onMouseLeave={() => setHov(-1)}
+                  onClick={() => setOpenId(g.id)}
+                  className="absolute left-1/2 cursor-pointer overflow-visible"
+                  style={{
+                    ...pos,
+                    borderRadius: isPile ? 8 : 13,
+                    background: "linear-gradient(160deg,#191D24,#0F1216)",
+                    border: h ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.09)",
+                    boxShadow: h ? "0 24px 50px rgba(0,0,0,.6)" : "0 14px 34px rgba(0,0,0,.45)",
+                    transition: "all .65s cubic-bezier(.2,.8,.2,1)",
+                  }}
+                >
+                  {/* Spine (pile mode) */}
+                  <div className="absolute inset-0 flex items-center gap-[11px] px-[15px]" style={{ opacity: isPile ? 1 : 0, transition: "opacity .4s" }}>
+                    <div className="h-[62%] w-[6px] rounded-[3px]" style={{ background: tint, boxShadow: `0 0 8px ${tint}66` }} />
+                    <span className="truncate text-[13.5px] font-bold">{g.title}</span>
+                    <span className="font-mono text-[10.5px] text-[color:var(--ink-faint)]">{g.year || ""}</span>
+                    {g.targetPlat && <span className="text-[13px] text-[color:var(--ac)]">⌖</span>}
+                  </div>
+
+                  {/* Face (shelf mode) */}
+                  <div
+                    className="absolute inset-0 flex flex-col justify-end p-[13px]"
+                    style={{
+                      opacity: isPile ? 0 : 1,
+                      transition: "opacity .4s",
+                      background: `radial-gradient(120% 80% at 25% 0%, ${tint}c9, ${tint}3d 50%, transparent 82%), repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px), linear-gradient(160deg,#20252D,#0E1115 75%)`,
+                    }}
+                  >
+                    {g.targetPlat && (
+                      <span className="absolute right-[9px] top-[9px] grid h-[21px] w-[21px] place-items-center rounded-full border border-[color:var(--ac)] bg-[rgba(10,11,13,0.5)] text-[12px] text-[color:var(--ac)]">⌖</span>
+                    )}
+                    <div className="font-mono text-[9.5px] tracking-[0.14em] text-white/50">{g.year || ""}</div>
+                    <div className="mt-1 font-display text-[16.5px] font-semibold leading-[1.1] tracking-[-0.01em] text-[#F0F4F5]">{g.title}</div>
+                  </div>
+
+                  {/* Move to playing (hover) */}
+                  {h && (
+                    <button
+                      onClick={(e) => moveToPlaying(e, g)}
+                      className="absolute right-[9px] top-1/2 z-[6] -translate-y-1/2 whitespace-nowrap rounded-full border border-white/[0.16] bg-[color:var(--ac)] px-3 py-1.5 text-[11.5px] font-bold text-[color:var(--ac-ink)] shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+                    >
+                      ▶ Move to Playing
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-[color:var(--ink-faint)]">
+            HOVER A CASE TO PULL IT FROM THE PILE · {isPile ? "FAN IT OUT WHEN THE GUILT GETS ORGANIZED" : "STACK IT BACK UP WHEN YOU MISS THE WEIGHT"}
+          </p>
+        </>
       )}
     </>
   );
 }
 
-function EmptyBacklog({ hasSearch }: { hasSearch: boolean }) {
+function EmptyPile({ hasSearch }: { hasSearch: boolean }) {
   return (
-    <div className="rounded-[20px] border border-dashed border-white/[0.08] bg-gradient-to-b from-white/[0.01] to-transparent px-5 py-20 text-center">
-      <div className="mx-auto mb-6 grid h-24 w-24 place-items-center rounded-[24px] border border-white/[0.08] bg-[#1A1A1D] text-[#6A6A73]">
-        <Search size={36} strokeWidth={1.3} />
-      </div>
+    <div className="mt-8 rounded-[20px] border border-dashed border-white/[0.08] bg-gradient-to-b from-white/[0.01] to-transparent px-5 py-20 text-center">
       <h3 className="mb-2 font-display text-[22px] font-bold tracking-[-0.02em]">
-        {hasSearch ? "Nothing matches." : "Nothing in the backlog yet."}
+        {hasSearch ? "Nothing matches." : "The pile is empty."}
       </h3>
-      <p className="mx-auto mb-7 max-w-[360px] text-[14px] leading-relaxed text-[#9A9AA3]">
+      <p className="mx-auto mb-7 max-w-[360px] text-[14px] leading-relaxed text-[color:var(--ink-dim)]">
         {hasSearch
-          ? "Try a shorter query — backlog is what you've added but haven't started."
+          ? "Try a shorter query — the pile is what you've added but haven't started."
           : "Browse the General page to find games and queue them up for later."}
       </p>
       {!hasSearch && (
         <Link
           href="/general"
-          className="inline-flex items-center gap-2 rounded-[10px] bg-[#38ADBE] px-4 py-2.5 text-[14px] font-semibold text-white transition-all hover:bg-[#5BC5D4] hover:-translate-y-px"
+          className="inline-flex items-center gap-2 rounded-[10px] bg-[color:var(--ac)] px-4 py-2.5 text-[14px] font-semibold text-[color:var(--ac-ink)] transition-all hover:-translate-y-px hover:brightness-110"
         >
           Browse General →
         </Link>
