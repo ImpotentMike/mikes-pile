@@ -152,20 +152,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       });
       const data = (await res.json()) as PsnSyncResponse & { error?: string; expired?: boolean };
       if (!res.ok || data.error) {
-        showToast(data.expired ? "PSN session expired — refresh NPSSO" : data.error ?? "Sync failed");
+        showToast(data.expired ? "PSN session expired. Refresh your NPSSO token." : data.error ?? "Sync failed");
         return;
       }
       applyPsnPatches(data.updates, data.syncedAt);
       if (data.discovered.length > 0) {
         setDiscovered(data.discovered);
-        showToast(`Updated ${data.updates.length} · found ${data.discovered.length} new`);
+        const n = data.discovered.length;
+        showToast(`${data.updates.length ? `Updated ${data.updates.length} · ` : ""}${n} new ${n === 1 ? "title" : "titles"}`);
       } else if (data.updates.length > 0) {
-        showToast(`Synced — updated ${data.updates.length} ${data.updates.length === 1 ? "title" : "titles"}`);
+        showToast(`Updated ${data.updates.length} ${data.updates.length === 1 ? "title" : "titles"}`);
       } else {
-        showToast("Synced — everything's already up to date");
+        showToast("Already up to date");
       }
     } catch {
-      showToast("Sync failed — check your connection");
+      showToast("Sync failed. Check your connection.");
     } finally {
       setIsSyncing(false);
     }

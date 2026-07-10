@@ -28,6 +28,7 @@ export function LibraryClient() {
   const search = useGameStore((s) => s.search);
   const setStatusFilter = useGameStore((s) => s.setStatusFilter);
   const setRatingFilter = useGameStore((s) => s.setRatingFilter);
+  const setSearch = useGameStore((s) => s.setSearch);
   const setOpenId = useGameStore((s) => s.setOpenId);
   const updateGame = useGameStore((s) => s.updateGame);
 
@@ -71,9 +72,9 @@ export function LibraryClient() {
     <>
       <div className="pb-2 pt-7 font-mono text-[12px] tracking-[0.05em] text-[color:var(--ink-dim)] max-[900px]:pt-4">
         <span className="tabular-nums text-[color:var(--ink)]">{played.length}</span> PLAYED
-        <span className="mx-2 opacity-30">·</span>
+        <span className="mx-2 opacity-30">/</span>
         <span className="tabular-nums text-[color:var(--ink)]">{platCount}</span> PLATINUMS
-        <span className="mx-2 opacity-30">·</span>
+        <span className="mx-2 opacity-30">/</span>
         <span className="tabular-nums text-[color:var(--ink)]">{targeted}</span> TARGETED
       </div>
 
@@ -117,7 +118,14 @@ export function LibraryClient() {
       ) : played.length === 0 ? (
         <EmptyLibrary onAdd={() => setOpenId("__add__")} />
       ) : (
-        <EmptyFilter filter={`${STATUS_LABEL[statusFilter]}${ratingLabel}`} search={search} />
+        <EmptyFilter
+          search={search}
+          onClear={() => {
+            setStatusFilter("all");
+            setRatingFilter("all");
+            setSearch("");
+          }}
+        />
       )}
     </>
   );

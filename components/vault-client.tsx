@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Crosshair } from "lucide-react";
 import { useGameStore, selectPlatinums, selectVaultStats } from "@/store/game-store";
 import { Trophy } from "@/components/ui/trophy";
+import { DiamondIcon } from "@/components/ui/diamond-icon";
 import { formatDateShort } from "@/lib/utils";
 
 const RING_C = 314.16; // 2πr, r=50
@@ -79,9 +81,9 @@ export function VaultClient() {
           {featured && (
             <button
               onClick={replayBurst}
-              className="rounded-[12px] border border-white/[0.12] bg-white/[0.05] px-[17px] py-2.5 text-[13px] text-[color:var(--ink-dim)] transition-colors hover:bg-white/[0.09]"
+              className="rounded-[12px] border border-white/[0.12] bg-white/[0.05] px-[17px] py-2.5 text-[13px] text-[color:var(--ink-dim)] transition-[background-color,scale] hover:bg-white/[0.09] active:scale-[0.98]"
             >
-              ✦ Replay earning moment
+              Replay celebration
             </button>
           )}
         </div>
@@ -107,8 +109,10 @@ export function VaultClient() {
               <div className="mt-[18px] text-center">
                 <div className="font-mono text-[10px] tracking-[0.2em] text-[color:var(--ac)]">MOST RECENT PLATINUM</div>
                 <div className="mt-[7px] font-display text-[27px] font-bold tracking-[-0.02em]">{featured.title}</div>
-                <div className="mt-1.5 font-mono text-[11.5px] tracking-[0.08em] text-[color:var(--ink-dim)]">
-                  ◈ {(formatDateShort(featured.platinumDate ?? featured.completed) || "—").toUpperCase()} · {featured.playtime}H TO PLATINUM
+                <div className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-[11.5px] tracking-[0.08em] text-[color:var(--ink-dim)]">
+                  <DiamondIcon size={9} className="text-[color:var(--plat-3)]" />
+                  {[formatDateShort(featured.platinumDate ?? featured.completed).toUpperCase(), `${featured.playtime}H TO PLATINUM`]
+                    .filter(Boolean).join(" / ")}
                 </div>
               </div>
             </div>
@@ -120,18 +124,28 @@ export function VaultClient() {
                   {others.map((g, i) => (
                     <div
                       key={g.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Open ${g.title}`}
                       onMouseEnter={() => setHovGem(i)}
                       onMouseLeave={() => setHovGem(-1)}
-                      className="relative flex cursor-pointer flex-col items-center px-0.5 py-1.5 transition-transform duration-300 hover:-translate-y-[11px]"
+                      onFocus={() => setHovGem(i)}
+                      onBlur={() => setHovGem(-1)}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenId(g.id); } }}
+                      className="relative flex cursor-pointer flex-col items-center px-0.5 py-1.5 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-[11px] focus-visible:-translate-y-[11px]"
                       onClick={() => setOpenId(g.id)}
                     >
                       <div className="absolute bottom-[-2px] left-1/2 -translate-x-1/2" style={{ width: 120, height: 44, background: "radial-gradient(closest-side,rgba(185,229,235,.13),transparent)", filter: "blur(7px)" }} />
                       <Trophy scale={0.95} spin={8 + (i % 4)} />
                       {hovGem === i && (
-                        <div className="absolute top-full z-20 mt-2.5 whitespace-nowrap rounded-[12px] border border-white/[0.11] bg-[rgba(17,19,24,0.92)] px-[15px] py-[11px] text-center backdrop-blur-[12px] shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
+                        <div
+                          className="absolute top-full z-20 mt-2.5 whitespace-nowrap rounded-[12px] border border-white/[0.11] bg-[rgba(17,19,24,0.92)] px-[15px] py-[11px] text-center backdrop-blur-[12px] shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+                          style={{ animation: "vTip .15s ease-out both" }}
+                        >
                           <div className="text-[13.5px] font-bold">{g.title}</div>
                           <div className="mt-1 font-mono text-[10.5px] tracking-[0.08em] text-[color:var(--ink-dim)]">
-                            ◈ {(formatDateShort(g.platinumDate ?? g.completed) || "—").toUpperCase()} · {g.playtime}H
+                            {[formatDateShort(g.platinumDate ?? g.completed).toUpperCase(), `${g.playtime}H`]
+                              .filter(Boolean).join(" / ")}
                           </div>
                         </div>
                       )}
@@ -147,9 +161,9 @@ export function VaultClient() {
           <div className="relative z-[2] flex flex-col items-center gap-6 py-16 text-center">
             <Trophy scale={1.4} spin={16} />
             <div>
-              <h3 className="font-display text-[24px] font-bold tracking-[-0.02em]">The case is empty — for now.</h3>
+              <h3 className="font-display text-[24px] font-bold tracking-[-0.02em]">No platinums yet.</h3>
               <p className="mx-auto mt-2 max-w-[380px] text-[14px] leading-relaxed text-[color:var(--ink-dim)]">
-                Earn a platinum and it materializes here. Sync PSN or mark one earned in a game&apos;s chamber.
+                Earn a platinum and it shows up here. Sync PSN, or mark one in a game&apos;s details.
               </p>
             </div>
           </div>
@@ -158,7 +172,7 @@ export function VaultClient() {
 
       {/* ---- Instruments ---- */}
       <section className="border-t border-white/[0.06] px-[clamp(20px,5vw,64px)] pb-24 pt-9">
-        <div className="mb-[18px] font-mono text-[11px] tracking-[0.22em] text-[color:var(--ink-dim)]">INSTRUMENTS</div>
+        <div className="mb-[18px] font-mono text-[11px] tracking-[0.22em] text-[color:var(--ink-dim)]">STATS</div>
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
           {/* platinums */}
@@ -190,10 +204,10 @@ export function VaultClient() {
           {/* playtime */}
           <Panel>
             <PanelLabel>TOTAL PLAYTIME</PanelLabel>
-            <div className="mt-2.5 font-mono text-[48px] font-bold leading-none text-[#EDF2F3]" style={{ textShadow: "0 0 26px color-mix(in srgb,var(--ac) 25%,transparent)" }}>
+            <div className="mt-2.5 font-mono text-[48px] font-bold leading-none text-[color:var(--ink)]" style={{ textShadow: "0 0 26px color-mix(in srgb,var(--ac) 25%,transparent)" }}>
               {Math.round(stats.totalHours * va).toLocaleString("en-US")}<span className="text-[22px] text-[color:var(--ink-dim)]">h</span>
             </div>
-            <div className="mt-2 text-[12.5px] text-[color:var(--ink-dim)]">across {stats.playedCount} played games</div>
+            <div className="mt-2 text-[12.5px] text-[color:var(--ink-dim)]">across {stats.playedCount} played {stats.playedCount === 1 ? "game" : "games"}</div>
           </Panel>
 
           {/* ratings */}
@@ -204,9 +218,9 @@ export function VaultClient() {
                 <div key={b.label} className="flex items-center gap-2.5">
                   <span className="w-6 font-mono text-[11px] text-[color:var(--ink-dim)]">{b.label}</span>
                   <div className="h-[7px] flex-1 overflow-hidden rounded-[4px] bg-white/[0.06]">
-                    <div className="h-full rounded-[4px]" style={{ width: `${b.pct * va}%`, background: "linear-gradient(90deg,var(--ac),#B9E5EB)", transition: "width .3s" }} />
+                    <div className="h-full rounded-[4px]" style={{ width: `${b.pct * va}%`, background: "var(--ac)" }} />
                   </div>
-                  <span className="w-4 text-right font-mono text-[11px] text-[color:var(--ink-faint)]">{b.count}</span>
+                  <span className="w-4 text-right font-mono text-[11px] text-[color:var(--ink-dim)]">{b.count}</span>
                 </div>
               ))}
             </div>
@@ -219,12 +233,12 @@ export function VaultClient() {
             <PanelLabel>PLATINUM HUNT</PanelLabel>
             <div className="mt-3.5 flex flex-col gap-3">
               {stats.hunts.length === 0 && (
-                <div className="py-4 text-[13px] text-[color:var(--ink-dim)]">No active hunts. Flag a game as “targeting platinum” to track it here.</div>
+                <div className="py-4 text-[13px] text-[color:var(--ink-dim)]">No active hunts. Turn on “Targeting platinum” in a game&apos;s details.</div>
               )}
               {stats.hunts.map((g) => {
                 const pct = Math.round((g.platProgress ?? 0) * va);
                 return (
-                  <button key={g.id} onClick={() => setOpenId(g.id)} className="flex items-center gap-[13px] rounded-[12px] px-[11px] py-[9px] text-left transition-colors hover:bg-white/[0.045]">
+                  <button key={g.id} onClick={() => setOpenId(g.id)} className="flex items-center gap-[13px] rounded-[12px] px-[11px] py-[9px] text-left transition-[background-color,scale] hover:bg-white/[0.045] active:scale-[0.99]">
                     <div className="h-[45px] w-[34px] flex-none rounded-[6px] border border-white/[0.09]" style={{ background: `radial-gradient(120% 80% at 30% 0%, ${g.tint ?? "#6B7C8E"}d9, ${g.tint ?? "#6B7C8E"}40 55%, transparent), linear-gradient(160deg,#232830,#0F1216)` }} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline gap-2.5">
@@ -232,10 +246,10 @@ export function VaultClient() {
                         <span className="ml-auto font-mono text-[11.5px] text-[color:var(--ac)]">{pct}%</span>
                       </div>
                       <div className="mt-[7px] h-[5px] overflow-hidden rounded-[3px] bg-white/[0.07]">
-                        <div className="h-full rounded-[3px]" style={{ width: `${pct}%`, background: "linear-gradient(90deg,var(--ac),var(--gold))", boxShadow: "0 0 10px color-mix(in srgb,var(--ac) 40%,transparent)" }} />
+                        <div className="h-full rounded-[3px]" style={{ width: `${pct}%`, background: "var(--ac)", boxShadow: "0 0 10px color-mix(in srgb,var(--ac) 40%,transparent)" }} />
                       </div>
                     </div>
-                    <span className="text-[14px] text-[color:var(--ac)]">⌖</span>
+                    <Crosshair size={14} strokeWidth={2.2} className="shrink-0 text-[color:var(--ac)]" />
                   </button>
                 );
               })}
@@ -263,9 +277,6 @@ export function VaultClient() {
                 <span className="font-display text-[44px] font-bold leading-none tracking-[-0.02em]">{stats.yearBig}</span>
                 <span className="font-mono text-[12px] text-[color:var(--ink-dim)]">{stats.yearFinished} FINISHED · {stats.yearPlats} PLATINUMS</span>
               </div>
-              <div className="mt-2 text-[14px] italic text-[color:var(--ink-dim)]">
-                {featured ? `“${featured.title}, at last.” — the one the vault was built for.` : "The vault is waiting for its first treasure."}
-              </div>
             </div>
           </div>
         </div>
@@ -275,7 +286,7 @@ export function VaultClient() {
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-[18px] border border-white/[0.07] bg-[#111318] p-[22px]">{children}</div>;
+  return <div className="rounded-[18px] border border-white/[0.07] bg-[color:var(--panel)] p-[22px]">{children}</div>;
 }
 
 function PanelLabel({ children }: { children: React.ReactNode }) {

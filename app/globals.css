@@ -18,7 +18,7 @@
   --raised: #181B22;
   --ink: #E9EEF0;
   --ink-dim: rgba(233, 238, 240, 0.55);
-  --ink-faint: rgba(233, 238, 240, 0.32);
+  --ink-faint: rgba(233, 238, 240, 0.42);
   --hairline: rgba(255, 255, 255, 0.08);
 
   --ac: #0FB5A6;          /* Vault Jade (default) */
@@ -29,6 +29,7 @@
   --plat-3: #D2ECF0;
   --danger: #FF6E5A;
   --playing: #3DDC84;
+  --dropped: #9A5B49;
 }
 
 body[data-accent="violet"] { --ac: #7C5CFF; --ac-ink: #0B0620; }
@@ -82,7 +83,7 @@ body[data-accent="ember"]  { --ac: #FF6A3D; --ac-ink: #2A0A02; }
 
   ::selection {
     background: color-mix(in srgb, var(--ac) 40%, transparent);
-    color: #fff;
+    color: var(--plat-1);
   }
 
   ::-webkit-scrollbar {
@@ -100,13 +101,15 @@ body[data-accent="ember"]  { --ac: #FF6A3D; --ac-ink: #2A0A02; }
     background: rgba(255, 255, 255, 0.15);
   }
 
+  /* z-scale: header 60 · modals 100 · toast 110 · vignette 120 · grain 121 */
+
   /* Vignette — frames the vault in shadow */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 9998;
+    z-index: 120;
     box-shadow: inset 0 0 220px rgba(0, 0, 0, 0.5);
   }
 
@@ -116,7 +119,7 @@ body[data-accent="ember"]  { --ac: #FF6A3D; --ac-ink: #2A0A02; }
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 9999;
+    z-index: 121;
     opacity: 0.045;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   }
@@ -159,17 +162,7 @@ body[data-accent="ember"]  { --ac: #FF6A3D; --ac-ink: #2A0A02; }
 @keyframes vSpark  { 0% { opacity: 0; transform: translate(0,0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
 @keyframes vBeam   { 0%,100% { opacity: 0.55; } 50% { opacity: 0.95; } }
 @keyframes vMat    { 0% { opacity: 0; transform: translateY(26px) scale(0.5); } 18% { opacity: 1; } 60% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-10px) scale(0.92); } }
-
-/* Legacy names kept so existing components animate until migrated */
-@keyframes breathe {
-  0%,100% { box-shadow: 0 0 0 1px rgba(185,229,235,.18), 0 0 24px -10px rgba(185,229,235,.28); }
-  50%     { box-shadow: 0 0 0 1px rgba(185,229,235,.26), 0 0 34px -6px rgba(185,229,235,.48); }
-}
-@keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(52,199,123,.6); }
-  70%  { box-shadow: 0 0 0 12px rgba(52,199,123,0); }
-  100% { box-shadow: 0 0 0 0 rgba(52,199,123,0); }
-}
+@keyframes vTip    { from { opacity: 0; transform: translateY(4px) scale(0.97); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -18,7 +18,7 @@ export function GameGrid({ games, filterKey, onOpen }: GameGridProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.15 }}
+        transition={{ duration: 0.1 }}
         className="grid grid-cols-[repeat(auto-fill,minmax(158px,1fr))] gap-[18px] [grid-auto-flow:dense] max-[640px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] max-[640px]:gap-3.5"
       >
         {games.map((g, i) => (

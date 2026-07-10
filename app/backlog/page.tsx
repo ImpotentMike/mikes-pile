@@ -1,7 +1,7 @@
 import { BacklogClient } from "@/components/backlog-client";
 
 export const metadata = {
-  title: "Backlog · Mi Pile",
+  title: "Backlog",
 };
 
 export default function BacklogPage() {

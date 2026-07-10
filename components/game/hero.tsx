@@ -2,8 +2,9 @@
 
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
+import { Crosshair, Play } from "lucide-react";
 import type { Game } from "@/lib/types";
-import { formatDateShort } from "@/lib/utils";
+import { formatDateShort, normaliseYouTube } from "@/lib/utils";
 import { generateCoverDataUri } from "@/lib/cover";
 
 interface HeroProps {
@@ -44,7 +45,7 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
   };
   const onLeave = () => {
     if (tiltRef.current) {
-      tiltRef.current.style.transition = "transform .35s ease-out"; // animate reset only
+      tiltRef.current.style.transition = "transform .35s cubic-bezier(.2,.8,.2,1)"; // animate reset only
       tiltRef.current.style.transform = "";
     }
   };
@@ -53,7 +54,7 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
     <motion.section
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
+      transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       className="relative flex min-h-[530px] flex-wrap items-center overflow-hidden border-b border-white/[0.06]"
@@ -74,14 +75,14 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
       {/* Left — content */}
       <div className="relative z-[2] flex max-w-[660px] flex-col gap-[19px] px-[clamp(20px,5vw,64px)] py-[54px]">
         <div className="flex items-center gap-2.5">
-          <span className="h-[7px] w-[7px] rounded-full bg-[#3DDC84] shadow-[0_0_10px_#3DDC84]" style={{ animation: "vPulse 2.2s ease-in-out infinite" }} />
+          <span className="h-[7px] w-[7px] rounded-full bg-[color:var(--playing)] shadow-[0_0_10px_var(--playing)]" style={{ animation: "vPulse 2.2s ease-in-out infinite" }} />
           <span className="font-mono text-[11px] tracking-[0.22em] text-[color:var(--ink-dim)]">NOW PLAYING</span>
         </div>
 
         <div className="overflow-hidden pb-1">
           <h1
             className="font-display font-bold tracking-[-0.035em] text-balance"
-            style={{ margin: 0, fontSize: "clamp(50px,6.5vw,98px)", lineHeight: 0.97, animation: "vUp .95s cubic-bezier(.2,.8,.2,1) .08s both" }}
+            style={{ margin: 0, fontSize: "clamp(50px,6.5vw,98px)", lineHeight: 0.97, animation: "vUp .7s cubic-bezier(.2,.8,.2,1) .05s both" }}
           >
             {game.title}
           </h1>
@@ -89,15 +90,16 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
 
         <div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12.5px] tracking-[0.05em] text-[color:var(--ink-dim)]">
           <span>{game.playtime}H PLAYED</span>
-          <Slash />
-          <span>STARTED {(formatDateShort(game.started) || "—").toUpperCase()}</span>
+          {game.started && (<><Slash /><span>STARTED {formatDateShort(game.started).toUpperCase()}</span></>)}
           {game.difficulty > 0 && (<><Slash /><span>DIFF {game.difficulty}/5</span></>)}
-          {game.targetPlat && (<><Slash /><span className="text-[color:var(--ac)]">⌖ TARGETING PLATINUM</span></>)}
+          {game.targetPlat && (
+            <><Slash /><span className="inline-flex items-center gap-1.5 text-[color:var(--ac)]"><Crosshair size={12} strokeWidth={2.2} /> TARGETING PLATINUM</span></>
+          )}
         </div>
 
         {/* Next up — editable */}
         <div className="flex max-w-[480px] items-center gap-3 rounded-[14px] border border-white/[0.08] bg-white/[0.04] px-[17px] py-[13px] backdrop-blur-[10px]">
-          <span className="whitespace-nowrap font-mono text-[10.5px] tracking-[0.16em] text-[color:var(--ink-faint)]">NEXT UP —</span>
+          <span className="whitespace-nowrap font-mono text-[10.5px] tracking-[0.16em] text-[color:var(--ink-dim)]">NEXT UP</span>
           <input
             value={localNote}
             onChange={(e) => setLocalNote(e.target.value)}
@@ -109,23 +111,23 @@ export function Hero({ game, onOpen, onEditNote }: HeroProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {game.youtube && (
+          {!!normaliseYouTube(game.youtube ?? "") && (
             <span className="inline-flex items-center gap-[7px] rounded-full border border-white/[0.1] bg-white/[0.05] px-[13px] py-[7px] text-[12px] text-[color:var(--ink-dim)]">
-              <span className="text-[10px] text-[#FF5C5C]">▶</span> Clip saved
+              <Play size={10} className="text-[color:var(--danger)]" fill="currentColor" /> Clip saved
             </span>
           )}
           <button
             onClick={() => onOpen(game.id)}
-            className="rounded-full border border-white/[0.12] bg-transparent px-[15px] py-2 text-[12.5px] text-[color:var(--ink-dim)] transition-colors hover:bg-white/[0.07] hover:text-white"
+            className="rounded-full border border-white/[0.12] bg-transparent px-[15px] py-2 text-[12.5px] text-[color:var(--ink-dim)] transition-[background-color,color,scale] hover:bg-white/[0.07] hover:text-[color:var(--ink)] active:scale-[0.98]"
           >
-            Open chamber →
+            Open details
           </button>
         </div>
       </div>
 
       {/* Right — 3D floating cover */}
       <div className="relative z-[2] ml-auto mr-[6%] max-[900px]:mx-auto" style={{ perspective: "1100px", padding: "36px 12px 52px" }}>
-        <div ref={tiltRef} data-h3d style={{ transformStyle: "preserve-3d", transition: "transform .35s ease-out" }}>
+        <div ref={tiltRef} data-h3d style={{ transformStyle: "preserve-3d", transition: "transform .35s cubic-bezier(.2,.8,.2,1)" }}>
           <div style={{ transformStyle: "preserve-3d", animation: "vDrift 7.5s ease-in-out infinite" }}>
             <div
               onClick={() => onOpen(game.id)}

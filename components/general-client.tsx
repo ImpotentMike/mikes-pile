@@ -40,12 +40,12 @@ export function GeneralClient() {
       const res = await fetch(`/api/games/search?q=${encodeURIComponent(q)}`);
       const data = await res.json() as { results?: RawgSearchResult[]; error?: string };
       if (!res.ok || data.error) {
-        setState({ status: "error", message: data.error ?? "Search unavailable — try again." });
+        setState({ status: "error", message: data.error ?? "Search unavailable. Try again." });
       } else {
         setState({ status: "success", results: data.results ?? [] });
       }
     } catch {
-      setState({ status: "error", message: "Search unavailable — check your connection." });
+      setState({ status: "error", message: "Search unavailable. Check your connection." });
     }
   }, []);
 
@@ -84,9 +84,9 @@ export function GeneralClient() {
 
   return (
     <>
-      <div className="pb-2 pt-7 text-[13px] tracking-[-0.005em] text-[#9A9AA3] max-[900px]:pt-4">
-        Browse the RAWG catalog. Anything you add lands on the{" "}
-        <span className="text-[#EDEDEF]">Backlog</span> page.
+      <div className="pb-2 pt-7 text-[13px] tracking-[-0.005em] text-[color:var(--ink-dim)] max-[900px]:pt-4">
+        Search RAWG. Games you add go to your{" "}
+        <span className="text-[color:var(--ink)]">backlog</span>.
       </div>
 
       <div className="mb-4 mt-4 flex items-baseline justify-between">
@@ -94,7 +94,7 @@ export function GeneralClient() {
           {search.trim() ? `Searching "${search}"` : "General"}
         </h2>
         {state.status === "success" && (
-          <span className="text-[13px] text-[#9A9AA3]">
+          <span className="font-mono text-[12px] text-[color:var(--ink-dim)]">
             {state.results.length} {state.results.length === 1 ? "result" : "results"}
           </span>
         )}
@@ -102,8 +102,8 @@ export function GeneralClient() {
 
       {state.status === "idle" && (
         <div className="rounded-[20px] border border-dashed border-white/[0.08] px-5 py-24 text-center">
-          <p className="mx-auto max-w-[420px] text-[14px] leading-relaxed text-[#9A9AA3]">
-            Type a game name in the search bar above. We&apos;ll query the RAWG database — every release, indie or AAA.
+          <p className="mx-auto max-w-[420px] text-[14px] leading-relaxed text-[color:var(--ink-dim)]">
+            Type a game name in the search bar above.
           </p>
         </div>
       )}
@@ -111,12 +111,12 @@ export function GeneralClient() {
       {state.status === "loading" && <SkeletonGrid />}
 
       {state.status === "error" && (
-        <div className="rounded-[20px] border border-dashed border-[#E86A5C]/30 bg-[#E86A5C]/[0.04] px-5 py-16 text-center">
-          <AlertCircle size={28} className="mx-auto mb-3 text-[#E86A5C]" />
-          <p className="mb-4 text-[13px] text-[#9A9AA3]">{state.message}</p>
+        <div className="rounded-[20px] border border-dashed border-[color:var(--danger)]/30 bg-[color:var(--danger)]/[0.04] px-5 py-16 text-center">
+          <AlertCircle size={28} className="mx-auto mb-3 text-[color:var(--danger)]" />
+          <p className="mb-4 text-[13px] text-[color:var(--ink-dim)]">{state.message}</p>
           <button
             onClick={() => fetchRawg(debounced)}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] px-3 py-1.5 text-[12px] font-semibold text-[#9A9AA3] hover:border-white/[0.14] hover:text-[#EDEDEF] transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] px-3 py-1.5 text-[12px] font-semibold text-[color:var(--ink-dim)] hover:border-white/[0.14] hover:text-[color:var(--ink)] transition-colors active:scale-[0.97]"
           >
             <RefreshCw size={12} /> Retry
           </button>
@@ -125,8 +125,8 @@ export function GeneralClient() {
 
       {state.status === "success" && state.results.length === 0 && (
         <div className="rounded-[20px] border border-dashed border-white/[0.08] px-5 py-20 text-center">
-          <p className="text-[13px] text-[#9A9AA3]">
-            No games found for &quot;{debounced}&quot;. Check the spelling?
+          <p className="text-[13px] text-[color:var(--ink-dim)]">
+            No games found for &quot;{debounced}&quot;. Try another spelling.
           </p>
         </div>
       )}
@@ -165,7 +165,7 @@ function BrowseCard({
   return (
     <div className="group flex flex-col">
       <div
-        className="relative aspect-[3/4] overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#222226] bg-cover bg-center transition-all duration-300 group-hover:border-white/[0.14] group-hover:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] group-hover:-translate-y-1"
+        className="relative aspect-[3/4] overflow-hidden rounded-[10px] border border-white/[0.08] bg-[color:var(--raised)] bg-cover bg-center transition-[translate,border-color,box-shadow] duration-250 ease-out group-hover:border-white/[0.14] group-hover:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] group-hover:-translate-y-1"
         style={{ backgroundImage: `url("${coverSrc}")` }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- sr-only probe for background-image load failure */}
@@ -181,22 +181,22 @@ function BrowseCard({
         <div className="line-clamp-2 font-display text-[15px] font-semibold leading-[1.2] tracking-[-0.015em]">
           {result.title}
         </div>
-        <div className="flex items-center justify-between gap-2 text-[12px] text-[#9A9AA3]">
-          <span className="font-mono">{result.year || "—"}</span>
+        <div className="flex items-center justify-between gap-2 text-[12px] text-[color:var(--ink-dim)]">
+          <span className="font-mono">{result.year || ""}</span>
           <button
             onClick={onAdd}
             disabled={added}
             className={[
-              "inline-flex items-center gap-1.5 rounded-[7px] border px-2.5 py-1 text-[11.5px] font-semibold transition-all",
+              "inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[11.5px] font-semibold transition-[background-color,border-color,color,scale]",
               added
-                ? "border-[#34C77B]/30 bg-[#34C77B]/15 text-[#34C77B] cursor-default"
-                : "border-white/[0.08] bg-[#222226] text-[#9A9AA3] hover:border-[var(--ac)] hover:bg-[var(--ac)] hover:text-[color:var(--ac-ink)]",
+                ? "border-[color:var(--playing)]/30 bg-[color:var(--playing)]/15 text-[color:var(--playing)] cursor-default"
+                : "border-white/[0.08] bg-[color:var(--raised)] text-[color:var(--ink-dim)] hover:border-[var(--ac)] hover:bg-[var(--ac)] hover:text-[color:var(--ac-ink)] active:scale-[0.97]",
             ].join(" ")}
           >
             {added ? (
-              <><Check size={12} strokeWidth={2.4} /> Added</>
+              <><Check size={12} strokeWidth={2.2} /> Added</>
             ) : (
-              <><Plus size={12} strokeWidth={2.4} /> Add</>
+              <><Plus size={12} strokeWidth={2.2} /> Add</>
             )}
           </button>
         </div>
@@ -210,9 +210,9 @@ function SkeletonGrid() {
     <div className="grid grid-cols-5 gap-6 max-[1200px]:grid-cols-4 max-[1200px]:gap-5 max-[900px]:grid-cols-3 max-[900px]:gap-4 max-[640px]:grid-cols-2 max-[640px]:gap-3.5">
       {Array.from({ length: 10 }).map((_, i) => (
         <div key={i} className="flex flex-col">
-          <div className="aspect-[3/4] animate-pulse rounded-[10px] bg-[#14171d]" />
-          <div className="mt-3 h-3.5 w-3/4 animate-pulse rounded bg-[#14171d]" />
-          <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-[#14171d]" />
+          <div className="aspect-[3/4] animate-pulse rounded-[10px] bg-[color:var(--panel)]" />
+          <div className="mt-3 h-3.5 w-3/4 animate-pulse rounded bg-[color:var(--panel)]" />
+          <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-[color:var(--panel)]" />
         </div>
       ))}
     </div>

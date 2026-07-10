@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Crosshair, LayoutGrid, Layers } from "lucide-react";
 import { useGameStore } from "@/store/game-store";
 import type { Game } from "@/lib/types";
 
@@ -57,9 +58,11 @@ export function BacklogClient() {
         {nB > 0 && (
           <button
             onClick={() => { setMode(isPile ? "shelf" : "pile"); setHov(-1); }}
-            className="rounded-[12px] border border-white/[0.12] bg-white/[0.05] px-[17px] py-2.5 text-[13px] font-medium text-[color:var(--ink)] transition-colors hover:bg-white/[0.09]"
+            className="inline-flex items-center gap-2 rounded-[12px] border border-white/[0.12] bg-white/[0.05] px-[17px] py-2.5 text-[13px] font-medium text-[color:var(--ink)] transition-[background-color,scale] hover:bg-white/[0.09] active:scale-[0.98]"
           >
-            {isPile ? "⇅ Fan out to shelf" : "⇅ Back to the pile"}
+            {isPile
+              ? <><LayoutGrid size={13} strokeWidth={2.2} /> Fan out to shelf</>
+              : <><Layers size={13} strokeWidth={2.2} /> Back to the pile</>}
           </button>
         )}
       </div>
@@ -85,43 +88,44 @@ export function BacklogClient() {
                   onMouseEnter={() => setHov(i)}
                   onMouseLeave={() => setHov(-1)}
                   onFocus={() => setHov(i)}
-                  onBlur={() => setHov(-1)}
+                  onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHov(-1); }}
                   onClick={() => setOpenId(g.id)}
                   onKeyDown={caseKeys(g)}
                   className="absolute left-1/2 cursor-pointer overflow-visible"
                   style={{
                     width: 340, height: 40,
-                    marginLeft: -170 + j[0] + (h ? 30 : 0),
-                    top: pileH - 74 - i * 44 - (h ? 4 : 0),
-                    transform: `rotate(${j[1]}deg)${h ? " scale(1.05)" : ""}`,
+                    marginLeft: -170 + j[0],
+                    top: pileH - 74 - i * 44,
+                    transform: `translate(${h ? 30 : 0}px, ${h ? -4 : 0}px) rotate(${j[1]}deg)${h ? " scale(1.05)" : ""}`,
                     zIndex: h ? 40 : i + 1,
                     borderRadius: 8,
                     background: "linear-gradient(160deg,#191D24,#0F1216)",
                     border: h ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.09)",
                     boxShadow: h ? "0 24px 50px rgba(0,0,0,.6)" : "0 14px 34px rgba(0,0,0,.45)",
-                    transition: "all .65s cubic-bezier(.2,.8,.2,1)",
+                    transition: "transform .3s cubic-bezier(.2,.8,.2,1), top .5s cubic-bezier(.2,.8,.2,1), margin-left .5s cubic-bezier(.2,.8,.2,1), border-color .2s ease-out, box-shadow .3s ease-out",
                   }}
                 >
                   <div className="absolute inset-0 flex items-center gap-[11px] px-[15px]">
                     <div className="h-[62%] w-[6px] rounded-[3px]" style={{ background: tint, boxShadow: `0 0 8px ${tint}66` }} />
                     <span className="truncate text-[13.5px] font-bold">{g.title}</span>
                     <span className="font-mono text-[10.5px] text-[color:var(--ink-faint)]">{g.year || ""}</span>
-                    {g.targetPlat && <span className="text-[13px] text-[color:var(--ac)]">⌖</span>}
+                    {g.targetPlat && <Crosshair size={13} strokeWidth={2.2} className="shrink-0 text-[color:var(--ac)]" />}
                   </div>
                   {h && (
                     <button
                       onClick={(e) => moveToPlaying(e, g)}
-                      className="absolute right-[9px] top-1/2 z-[6] -translate-y-1/2 whitespace-nowrap rounded-full border border-white/[0.16] bg-[color:var(--ac)] px-3 py-1.5 text-[11.5px] font-bold text-[color:var(--ac-ink)] shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+                      className="absolute right-[9px] top-1/2 z-[6] -translate-y-1/2 whitespace-nowrap rounded-full border border-white/[0.16] bg-[color:var(--ac)] px-3 py-1.5 text-[11.5px] font-bold text-[color:var(--ac-ink)] shadow-[0_6px_18px_rgba(0,0,0,0.45)] active:scale-[0.97]"
+                      style={{ animation: "vTip .15s ease-out both" }}
                     >
-                      ▶ Move to Playing
+                      Move to Playing
                     </button>
                   )}
                 </div>
               );
             })}
           </div>
-          <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-[color:var(--ink-faint)]">
-            HOVER A CASE TO PULL IT FROM THE PILE · FAN IT OUT WHEN THE GUILT GETS ORGANIZED
+          <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-[color:var(--ink-dim)]">
+            HOVER A CASE TO PULL IT OUT
           </p>
         </>
       ) : (
@@ -140,37 +144,38 @@ export function BacklogClient() {
                   onMouseEnter={() => setHov(i)}
                   onMouseLeave={() => setHov(-1)}
                   onFocus={() => setHov(i)}
-                  onBlur={() => setHov(-1)}
+                  onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHov(-1); }}
                   onClick={() => setOpenId(g.id)}
                   onKeyDown={caseKeys(g)}
-                  className="relative flex aspect-[3/4] cursor-pointer flex-col justify-end overflow-hidden rounded-[13px] border p-[13px] transition-transform duration-300"
+                  className="relative flex aspect-[3/4] cursor-pointer flex-col justify-end overflow-hidden rounded-[13px] border p-[13px]"
                   style={{
                     transform: h ? "translateY(-6px)" : "none",
                     border: h ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.09)",
                     boxShadow: h ? "0 22px 46px rgba(0,0,0,.55)" : "0 12px 28px rgba(0,0,0,.4)",
                     background: `radial-gradient(120% 80% at 25% 0%, ${tint}c9, ${tint}3d 50%, transparent 82%), repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px), linear-gradient(160deg,#20252D,#0E1115 75%)`,
+                    transition: "transform .3s cubic-bezier(.2,.8,.2,1), border-color .2s ease-out, box-shadow .3s ease-out",
                   }}
                 >
                   {g.targetPlat && (
-                    <span className="absolute right-[9px] top-[9px] grid h-[21px] w-[21px] place-items-center rounded-full border border-[color:var(--ac)] bg-[rgba(10,11,13,0.5)] text-[12px] text-[color:var(--ac)]">⌖</span>
+                    <span className="absolute right-[9px] top-[9px] grid h-[21px] w-[21px] place-items-center rounded-full border border-[color:var(--ac)] bg-[rgba(10,11,13,0.5)] text-[color:var(--ac)]">
+                      <Crosshair size={12} strokeWidth={2.2} />
+                    </span>
                   )}
                   <div className="font-mono text-[9.5px] tracking-[0.14em] text-white/50">{g.year || ""}</div>
-                  <div className="mt-1 font-display text-[16.5px] font-semibold leading-[1.1] tracking-[-0.01em] text-[#F0F4F5]">{g.title}</div>
+                  <div className="mt-1 font-display text-[16.5px] font-semibold leading-[1.1] tracking-[-0.01em] text-[color:var(--ink)]">{g.title}</div>
                   {h && (
                     <button
                       onClick={(e) => moveToPlaying(e, g)}
-                      className="absolute left-[13px] right-[13px] top-[13px] rounded-full border border-white/[0.16] bg-[color:var(--ac)] px-3 py-1.5 text-[11px] font-bold text-[color:var(--ac-ink)] shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+                      className="absolute left-[13px] right-[13px] top-[13px] rounded-full border border-white/[0.16] bg-[color:var(--ac)] px-3 py-1.5 text-[11px] font-bold text-[color:var(--ac-ink)] shadow-[0_6px_18px_rgba(0,0,0,0.45)] active:scale-[0.97]"
+                      style={{ animation: "vTip .15s ease-out both" }}
                     >
-                      ▶ Move to Playing
+                      Move to Playing
                     </button>
                   )}
                 </div>
               );
             })}
           </div>
-          <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-[color:var(--ink-faint)]">
-            FANNED OUT TO A SHELF · STACK IT BACK UP WHEN YOU MISS THE WEIGHT
-          </p>
         </>
       )}
     </>
@@ -185,15 +190,15 @@ function EmptyPile({ hasSearch }: { hasSearch: boolean }) {
       </h3>
       <p className="mx-auto mb-7 max-w-[360px] text-[14px] leading-relaxed text-[color:var(--ink-dim)]">
         {hasSearch
-          ? "Try a shorter query — the pile is what you've added but haven't started."
-          : "Browse the General page to find games and queue them up for later."}
+          ? "Try a shorter search."
+          : "Browse games and queue up what's next."}
       </p>
       {!hasSearch && (
         <Link
           href="/general"
-          className="inline-flex items-center gap-2 rounded-[10px] bg-[color:var(--ac)] px-4 py-2.5 text-[14px] font-semibold text-[color:var(--ac-ink)] transition-all hover:-translate-y-px hover:brightness-110"
+          className="inline-flex items-center gap-2 rounded-[12px] bg-[color:var(--ac)] px-4 py-2.5 text-[14px] font-bold text-[color:var(--ac-ink)] transition-[filter,translate,scale] hover:-translate-y-px hover:brightness-110 active:translate-y-0 active:scale-[0.98]"
         >
-          Browse General →
+          Browse games
         </Link>
       )}
     </div>

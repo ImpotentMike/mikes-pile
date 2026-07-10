@@ -44,10 +44,10 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={[
-        "inline-flex shrink-0 items-center gap-[7px] rounded-full border px-[13px] py-[7px] text-[12.5px] transition-all duration-200",
+        "inline-flex shrink-0 items-center gap-[7px] rounded-full border px-[13px] py-[7px] text-[12.5px] transition-[background-color,border-color,color,scale] duration-200 active:scale-[0.97]",
         active
           ? "border-transparent bg-[color:var(--ac)] font-bold text-[color:var(--ac-ink)]"
-          : "border-white/[0.1] bg-white/[0.04] font-medium text-[color:var(--ink-dim)] hover:border-white/[0.18] hover:text-[#EDF2F3]",
+          : "border-white/[0.1] bg-white/[0.04] font-medium text-[color:var(--ink-dim)] hover:border-white/[0.18] hover:text-[color:var(--ink)]",
       ].join(" ")}
     >
       {label}

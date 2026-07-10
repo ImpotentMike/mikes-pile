@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { X } from "lucide-react";
 import type { Game, GameMood } from "@/lib/types";
 import { MOODS } from "@/lib/types";
 import { Trophy } from "@/components/ui/trophy";
+import { DiamondIcon } from "@/components/ui/diamond-icon";
 import { formatDateShort, normaliseYouTube } from "@/lib/utils";
 import { generateCoverDataUri } from "@/lib/cover";
+import { STATUS_DOT, STATUS_LABEL } from "@/lib/status";
 
 const STATUS_OPTIONS: Game["status"][] = ["playing", "completed", "dropped", "backlog"];
-const STATUS_LABELS: Record<string, string> = { playing: "Playing", backlog: "Backlog", completed: "Completed", dropped: "Dropped" };
-const STATUS_DOT: Record<string, string> = {
-  playing: "#3DDC84", backlog: "#9A9AA3", completed: "var(--ac)", dropped: "#9A5B49",
-};
 
 interface DetailModalProps {
   game: Game;
@@ -38,18 +37,22 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
   const patch = (updates: Partial<Game>) => {
     const next = { ...draft, ...updates };
     setDraft(next);
-    onUpdate(next);
+    // Never persist an empty title; the store keeps the last real one.
+    onUpdate(next.title.trim() ? next : { ...next, title: game.title });
   };
 
   const handleDelete = () => {
-    if (confirm(`Remove "${draft.title}" from your vault?`)) {
+    if (confirm(`Remove "${draft.title}" from your library?`)) {
       onDelete(draft.id);
       onClose();
     }
   };
 
   const tint = draft.tint ?? "#6B7C8E";
-  const hasClip = !!draft.youtube;
+  // The stored value is whatever the user typed; only a recognized YouTube
+  // URL is ever rendered as an iframe.
+  const embedUrl = normaliseYouTube(draft.youtube ?? "");
+  const hasClip = !!embedUrl;
 
   // rating: internal score is 0–10 (half-star = odd); stars = score / 2
   const displayStars = hoverStars ?? (draft.score != null ? draft.score / 2 : 0);
@@ -86,19 +89,28 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
   const metaBits = [
     draft.year || null,
     `${draft.playtime}H PLAYED`,
-    draft.completed ? `COMPLETED ${formatDateShort(draft.completed).toUpperCase()}` : "IN PROGRESS",
-    `★ ${draft.score != null ? (draft.score / 2).toFixed(1) : "—"}`,
+    draft.completed
+      ? `COMPLETED ${formatDateShort(draft.completed).toUpperCase()}`
+      : draft.status === "playing" ? "IN PROGRESS" : null,
+    draft.score != null ? `★ ${(draft.score / 2).toFixed(1)}` : null,
   ].filter(Boolean);
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.15 } }}
+      transition={{ duration: 0.2 }}
       className="fixed inset-0 z-[100] overflow-y-auto bg-[rgba(5,6,8,0.74)] backdrop-blur-[14px]"
       onClick={onClose}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={draft.title}
         initial={{ opacity: 0, y: 22, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.98 }}
+        exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] } }}
         transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
         className="relative mx-auto my-[34px] w-full max-w-[1040px] overflow-hidden rounded-[22px] border border-white/[0.09] bg-[#0C0E11] shadow-[0_60px_140px_rgba(0,0,0,0.72)]"
         onClick={(e) => e.stopPropagation()}
@@ -110,9 +122,10 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
         >
           <button
             onClick={onClose}
-            className="absolute right-4 top-4 z-[5] grid h-9 w-9 place-items-center rounded-full border border-white/[0.12] bg-[rgba(10,11,13,0.5)] text-[15px] text-[color:var(--ink-dim)] transition-colors hover:bg-white/10"
+            aria-label="Close"
+            className="absolute right-4 top-4 z-[5] grid h-9 w-9 place-items-center rounded-full border border-white/[0.12] bg-[rgba(10,11,13,0.5)] text-[color:var(--ink-dim)] transition-[background-color,scale] hover:bg-white/10 active:scale-[0.95]"
           >
-            ✕
+            <X size={16} />
           </button>
 
           {draft.platinum && (
@@ -124,8 +137,8 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
           {hasClip ? (
             <div className="relative w-[min(640px,100%)] overflow-hidden rounded-t-[16px] border border-b-0 border-white/[0.12]" style={{ aspectRatio: "16/9" }}>
               <iframe
-                src={draft.youtube}
-                title={`${draft.title} — clip`}
+                src={embedUrl}
+                title={`${draft.title} clip`}
                 allow="accelerometer; encrypted-media; picture-in-picture"
                 allowFullScreen
                 className="h-full w-full border-0"
@@ -148,24 +161,28 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
           <div className="flex flex-wrap items-center gap-3.5">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[color:var(--ink-dim)]">
               <span className="h-[7px] w-[7px] rounded-full" style={{ background: STATUS_DOT[draft.status] }} />
-              {STATUS_LABELS[draft.status]?.toUpperCase()}
+              {STATUS_LABEL[draft.status].toUpperCase()}
             </span>
             {draft.platinum && (
               <span className="surface-platinum inline-flex items-center gap-[7px] rounded-full px-3.5 py-1.5 font-mono text-[10.5px] font-bold tracking-[0.12em]">
-                ◈ PLATINUM{draft.platinumDate ? ` · ${formatDateShort(draft.platinumDate).toUpperCase()}` : ""}
+                <DiamondIcon size={10} /> PLATINUM{draft.platinumDate ? ` · ${formatDateShort(draft.platinumDate).toUpperCase()}` : ""}
               </span>
             )}
           </div>
 
           <input
             value={draft.title}
+            aria-label="Game title"
             onChange={(e) => patch({ title: e.target.value })}
+            onBlur={() => {
+              if (!draft.title.trim()) setDraft((d) => ({ ...d, title: game.title }));
+            }}
             className="mt-2.5 w-full border-none bg-transparent p-0 font-display font-bold tracking-[-0.03em] text-[color:var(--ink)] outline-none"
             style={{ fontSize: "clamp(36px,5vw,56px)", lineHeight: 1 }}
           />
 
           <div className="mt-3 font-mono text-[12px] tracking-[0.07em] text-[color:var(--ink-dim)]">
-            {metaBits.join(" · ")}
+            {metaBits.join(" / ")}
           </div>
         </div>
 
@@ -175,14 +192,14 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
           <div className="flex flex-col gap-3.5">
             <ToggleRow
               title="Platinum earned"
-              subtitle="◈ places the trophy in your vault"
+              subtitle="Places the trophy in your vault"
               on={draft.platinum}
               metal
               onToggle={togglePlat}
             />
             <ToggleRow
               title="Targeting platinum"
-              subtitle="⌖ adds it to the hunt list"
+              subtitle="Adds it to the platinum hunt"
               on={draft.targetPlat}
               onToggle={() => patch({ targetPlat: !draft.targetPlat })}
             />
@@ -191,7 +208,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
               <div className="flex flex-wrap gap-2">
                 {STATUS_OPTIONS.map((s) => (
                   <ChipButton key={s} active={draft.status === s} onClick={() => patch({ status: s })}>
-                    {STATUS_LABELS[s]}
+                    {STATUS_LABEL[s]}
                   </ChipButton>
                 ))}
               </div>
@@ -216,8 +233,9 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
                 <input
                   type="number"
                   min={0}
+                  aria-label="Playtime in hours"
                   value={draft.playtime}
-                  onChange={(e) => patch({ playtime: Number(e.target.value) || 0 })}
+                  onChange={(e) => patch({ playtime: Math.max(0, Number(e.target.value) || 0) })}
                   className="w-full rounded-[12px] border border-white/[0.09] bg-white/[0.04] px-3.5 py-[11px] font-mono text-[15px] text-[color:var(--ink)] outline-none focus:border-[color:var(--ac)]"
                 />
               </Field>
@@ -228,11 +246,9 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
                     <button
                       key={v}
                       onClick={() => patch({ difficulty: draft.difficulty === v ? 0 : v })}
-                      className="h-[27px] flex-1 rounded-[7px] border border-white/[0.07] transition-all"
+                      className="h-[27px] flex-1 rounded-[7px] border border-white/[0.07] transition-[background-color,scale] duration-150 active:scale-[0.96]"
                       style={{
-                        background: (draft.difficulty || 0) >= v
-                          ? "linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac) 55%,transparent))"
-                          : "rgba(255,255,255,.07)",
+                        background: (draft.difficulty || 0) >= v ? "var(--ac)" : "rgba(255,255,255,.07)",
                       }}
                       aria-label={`Difficulty ${v}`}
                     />
@@ -243,6 +259,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
               <Field label="Started">
                 <input
                   type="date"
+                  aria-label="Date started"
                   value={draft.started ?? ""}
                   onChange={(e) => patch({ started: e.target.value || null })}
                   className="w-full rounded-[12px] border border-white/[0.09] bg-white/[0.04] px-3.5 py-[11px] font-mono text-[13px] text-[color:var(--ink)] outline-none [color-scheme:dark] focus:border-[color:var(--ac)]"
@@ -252,6 +269,7 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
               <Field label="Completed">
                 <input
                   type="date"
+                  aria-label="Date completed"
                   value={draft.completed ?? ""}
                   onChange={(e) => patch({ completed: e.target.value || null })}
                   className="w-full rounded-[12px] border border-white/[0.09] bg-white/[0.04] px-3.5 py-[11px] font-mono text-[13px] text-[color:var(--ink)] outline-none [color-scheme:dark] focus:border-[color:var(--ac)]"
@@ -278,20 +296,25 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
                   <div className="text-white/[0.14]">★★★★★</div>
                   <div className="absolute inset-0 overflow-hidden whitespace-nowrap text-[color:var(--gold)]" style={{ width: `${starPct}%`, textShadow: "0 0 14px rgba(231,184,92,.55)" }}>★★★★★</div>
                 </div>
-                <span className="font-mono text-[17px] font-bold text-[color:var(--gold)]">
-                  {displayStars > 0 ? displayStars.toFixed(1) : "—"}
+                <span className="min-w-[34px] font-mono text-[17px] font-bold text-[color:var(--gold)]">
+                  {displayStars > 0 ? displayStars.toFixed(1) : ""}
                 </span>
                 {draft.score != null && (
-                  <button onClick={() => patch({ score: null })} className="ml-auto font-mono text-[10px] tracking-[0.1em] text-[color:var(--ink-faint)] hover:text-[color:var(--ink)]">CLEAR</button>
+                  <button onClick={() => patch({ score: null })} className="ml-auto font-mono text-[10px] tracking-[0.1em] text-[color:var(--ink-dim)] transition-colors hover:text-[color:var(--ink)]">CLEAR</button>
                 )}
               </div>
             </Field>
 
             <Field label="YouTube clip URL">
               <input
-                placeholder="Paste a link…"
+                placeholder="Paste a YouTube link…"
+                aria-label="YouTube clip URL"
                 value={draft.youtube ?? ""}
-                onChange={(e) => patch({ youtube: normaliseYouTube(e.target.value) })}
+                onChange={(e) => patch({ youtube: e.target.value })}
+                onBlur={(e) => {
+                  const embed = normaliseYouTube(e.target.value);
+                  if (embed) patch({ youtube: embed });
+                }}
                 className="w-full rounded-[12px] border border-white/[0.09] bg-white/[0.04] px-3.5 py-[11px] font-mono text-[13px] text-[color:var(--ink)] outline-none focus:border-[color:var(--ac)]"
               />
             </Field>
@@ -300,10 +323,11 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
 
         {/* Notes */}
         <div className="px-[clamp(22px,4vw,48px)] pt-3.5">
-          <div className="mb-2 font-mono text-[10px] tracking-[0.16em] text-[color:var(--ink-faint)]">NOTES</div>
+          <div className="mb-2 font-mono text-[10px] tracking-[0.16em] text-[color:var(--ink-dim)]">NOTES</div>
           <textarea
             rows={3}
-            placeholder="A private note to your future self…"
+            placeholder="Add a note…"
+            aria-label="Notes"
             value={draft.note ?? ""}
             onChange={(e) => patch({ note: e.target.value })}
             className="w-full resize-y rounded-[15px] border border-white/[0.08] bg-gradient-to-b from-[#101318] to-[#0D1014] px-[17px] py-[15px] text-[14.5px] leading-[1.7] text-[color:var(--ink)] outline-none focus:border-[color:var(--ac)]"
@@ -314,28 +338,28 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
         <div className="flex items-center gap-3 px-[clamp(22px,4vw,48px)] pb-[26px] pt-[18px]">
           <button
             onClick={handleDelete}
-            className="rounded-[12px] border border-[rgba(255,110,90,0.25)] bg-transparent px-[17px] py-2.5 text-[13px] text-[rgba(255,130,110,0.75)] transition-colors hover:bg-[rgba(255,110,90,0.08)]"
+            className="rounded-[12px] border border-[color:var(--danger)]/25 bg-transparent px-[17px] py-2.5 text-[13px] text-[color:var(--danger)]/80 transition-colors hover:bg-[color:var(--danger)]/[0.08]"
           >
-            Remove from vault
+            Remove game
           </button>
-          <span className="font-mono text-[10.5px] tracking-[0.1em] text-[color:var(--ink-faint)]">CHANGES SAVE AS YOU TYPE</span>
+          <span className="font-mono text-[10.5px] tracking-[0.1em] text-[color:var(--ink-dim)]">SAVES AS YOU TYPE</span>
           <div className="flex-1" />
           <button
             onClick={onClose}
-            className="rounded-[12px] border border-white/[0.14] bg-[color:var(--ac)] px-[26px] py-[11px] text-[14px] font-bold text-[color:var(--ac-ink)] transition-all hover:brightness-110"
+            className="rounded-[12px] border border-white/[0.14] bg-[color:var(--ac)] px-[26px] py-[11px] text-[14px] font-bold text-[color:var(--ac-ink)] transition-[filter,scale] hover:brightness-110 active:scale-[0.98]"
           >
             Done
           </button>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--ink-faint)]">{label.toUpperCase()}</label>
+      <label className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--ink-dim)]">{label.toUpperCase()}</label>
       {children}
     </div>
   );
@@ -345,11 +369,12 @@ function ChipButton({ active, onClick, children }: { active: boolean; onClick: (
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={[
-        "inline-flex items-center rounded-full border px-[13px] py-[7px] text-[12.5px] transition-all",
+        "inline-flex items-center rounded-full border px-[13px] py-[7px] text-[12.5px] transition-[background-color,border-color,color,scale] active:scale-[0.97]",
         active
           ? "border-transparent bg-[color:var(--ac)] font-bold text-[color:var(--ac-ink)]"
-          : "border-white/[0.1] bg-white/[0.04] font-medium text-[color:var(--ink-dim)] hover:text-[#EDF2F3]",
+          : "border-white/[0.1] bg-white/[0.04] font-medium text-[color:var(--ink-dim)] hover:text-[color:var(--ink)]",
       ].join(" ")}
     >
       {children}
@@ -379,20 +404,23 @@ function ToggleRow({
       <button
         onClick={onToggle}
         aria-pressed={on}
-        className="relative h-[27px] w-12 shrink-0 rounded-full transition-all"
+        aria-label={title}
+        className="relative h-[27px] w-12 shrink-0 rounded-full"
         style={{
           background: on ? (metal ? "linear-gradient(180deg,#EDF7F8,#A9CCD2)" : "var(--ac)") : "rgba(255,255,255,.09)",
           boxShadow: on
             ? `0 0 18px ${metal ? "rgba(185,229,235,.4)" : "color-mix(in srgb,var(--ac) 40%,transparent)"}, inset 0 1px 0 rgba(255,255,255,.5)`
             : "inset 0 1px 3px rgba(0,0,0,.5)",
+          transition: "box-shadow .2s ease-out, background-color .2s ease-out",
         }}
       >
         <span
-          className="absolute top-[3px] h-[21px] w-[21px] rounded-full transition-all"
+          className="absolute left-[3px] top-[3px] h-[21px] w-[21px] rounded-full"
           style={{
-            left: on ? 24 : 3,
+            transform: on ? "translateX(21px)" : "translateX(0)",
             background: on ? "linear-gradient(180deg,#FFFFFF,#C9DEE2)" : "linear-gradient(180deg,#3A414C,#262B33)",
             boxShadow: "0 2px 6px rgba(0,0,0,.5)",
+            transition: "transform .2s cubic-bezier(.2,.8,.2,1), background .2s ease-out",
           }}
         />
       </button>

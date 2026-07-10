@@ -1,7 +1,7 @@
 import { GeneralClient } from "@/components/general-client";
 
 export const metadata = {
-  title: "General · Mi Pile",
+  title: "General",
 };
 
 export default function GeneralPage() {
