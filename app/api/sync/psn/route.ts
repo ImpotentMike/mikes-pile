@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
     const result = await runPsnSync(games);
     return NextResponse.json(result);
   } catch (err) {
+    console.error("[PSN sync] failed:", err);
     const message = err instanceof Error ? err.message : "PSN sync failed";
     const expired = /npsso|access_denied|invalid_grant/i.test(message);
     return NextResponse.json(

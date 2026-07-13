@@ -122,8 +122,14 @@ export async function runPsnSync(games: Game[]): Promise<PsnSyncResponse> {
     getUserTitles(auth, "me", { limit: 800, offset: 0 }),
   ]);
 
+  // Wishlist entries are wants, not owned copies — don't match PSN titles onto
+  // them (that would patch playtime/platinum onto a still-"wishlist" game and
+  // hide the real played title from discovery). Let them surface as discovered.
   const pileByKey = new Map<string, Game>();
-  for (const g of games) pileByKey.set(normalizeForMatch(g.title), g);
+  for (const g of games) {
+    if (g.status === "wishlist") continue;
+    pileByKey.set(normalizeForMatch(g.title), g);
+  }
 
   type Merged = {
     title: string;
@@ -198,6 +204,12 @@ export async function runPsnSync(games: Game[]): Promise<PsnSyncResponse> {
 
     const changes: PsnSyncPatch["changes"] = {};
     if (psn.platinum !== game.platinum) changes.platinum = psn.platinum;
+    // Backfill the platinum date whenever it's earned but missing (covers both
+    // newly-earned plats and older ones from before platinumDate existed).
+    if (psn.platinum && !game.platinumDate && psn.progressUpdatedAt) {
+      changes.platinumDate = psn.progressUpdatedAt.slice(0, 10);
+    }
+    if (psn.progress !== (game.platProgress ?? 0)) changes.platProgress = psn.progress;
     if (psn.playtime > game.playtime) changes.playtime = psn.playtime;
     if (psn.firstPlayed && !game.started) {
       changes.started = psn.firstPlayed.slice(0, 10);

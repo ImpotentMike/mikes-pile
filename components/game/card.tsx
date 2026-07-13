@@ -1,28 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Crosshair } from "lucide-react";
 import type { Game } from "@/lib/types";
-import { DiamondIcon } from "@/components/ui/diamond-icon";
 import { generateCoverDataUri } from "@/lib/cover";
-
-const STATUS_DOT: Record<string, string> = {
-  playing:   "bg-[#34C77B] shadow-[0_0_6px_rgba(52,199,123,0.5)]",
-  backlog:   "bg-[#9A9AA3]",
-  completed: "bg-[#38ADBE]",
-  dropped:   "bg-[#E86A5C]/60",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  playing: "Playing", backlog: "Backlog", completed: "Completed", dropped: "Dropped",
-};
-
-const MOOD_STYLE: Record<string, string> = {
-  loved: "bg-[#34C77B]/12 text-[#5CD494]",
-  liked: "bg-[#5AB8F5]/12 text-[#7BC6F6]",
-  meh:   "bg-[#8A8A94]/14 text-[#9A9AA3]",
-};
+import { STATUS_DOT, STATUS_LABEL } from "@/lib/status";
+import { DiamondIcon } from "@/components/ui/diamond-icon";
 
 interface CardProps {
   game: Game;
@@ -32,26 +16,84 @@ interface CardProps {
 
 export function Card({ game, index, onOpen }: CardProps) {
   const [coverSrc, setCoverSrc] = useState(game.cover ?? generateCoverDataUri(game.key, game.title));
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const tint = game.tint ?? "#6B7C8E";
+  const spot = (game.score ?? 0) >= 9; // 4.5★+ → spotlight tile
+
+  const onMove = (e: React.MouseEvent) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transition = "none"; // track the cursor 1:1 while moving
+    el.style.transform = `translateY(-8px) scale(1.025) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 11).toFixed(2)}deg)`;
+    el.style.zIndex = "5";
+  };
+  const onLeave = () => {
+    const el = cardRef.current;
+    if (el) {
+      el.style.transition = "transform .35s cubic-bezier(.2,.8,.2,1)"; // animate the reset only
+      el.style.transform = "";
+      el.style.zIndex = "";
+    }
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.03, 0.4), duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-      className="group cursor-pointer"
-      onClick={() => onOpen(game.id)}
+      transition={{ delay: Math.min(index * 0.03, 0.24), duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+      className="group relative"
+      style={{
+        gridColumn: spot ? "span 2" : "span 1",
+        gridRow: spot ? "span 2" : "span 1",
+        aspectRatio: "3 / 4",
+        perspective: "800px",
+      }}
     >
-      {/* Cover */}
+      {/* Hover tint glow (outside the clipped card so it can bloom) */}
       <div
-        className={[
-          "relative aspect-[3/4] overflow-hidden rounded-[10px] border bg-[#222226] bg-cover bg-center transition-all duration-300",
-          "group-hover:border-white/[0.14] group-hover:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] group-hover:-translate-y-1",
-          game.platinum
-            ? "border-[#B9E5EB]/50 shadow-[0_0_0_1px_rgba(185,229,235,0.18),0_0_24px_-8px_rgba(185,229,235,0.35)] animate-[breathe_4.5s_ease-in-out_infinite]"
-            : "border-white/[0.08]",
-        ].join(" ")}
-        style={{ backgroundImage: `url(${coverSrc})` }}
+        aria-hidden
+        className="pointer-events-none absolute -inset-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: `radial-gradient(closest-side, ${tint}55, transparent)` }}
+      />
+
+      {/* Platinum breathing halo */}
+      {game.platinum && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-0.5 rounded-[17px]"
+          style={{ boxShadow: "0 0 30px rgba(185,229,235,.3)", animation: "vBreathe 3.6s ease-in-out infinite" }}
+        />
+      )}
+
+      {/* Tilt card */}
+      <div
+        ref={cardRef}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${game.title}`}
+        onClick={() => onOpen(game.id)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(game.id); } }}
+        onMouseMove={onMove}
+        onMouseLeave={onLeave}
+        className="relative h-full w-full cursor-pointer overflow-hidden rounded-[15px] active:brightness-90 group-hover:shadow-[0_26px_55px_rgba(0,0,0,0.55)]"
+        style={{
+          border: game.platinum ? "1px solid rgba(212,240,244,.38)" : "1px solid rgba(255,255,255,.08)",
+        }}
       >
+        {/* Tint underlay (shows through cover edges / while loading) */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `radial-gradient(125% 85% at 24% 0%, ${tint}d9, ${tint}45 48%, transparent 80%), linear-gradient(160deg,#20252D,#0E1115 74%)`,
+          }}
+        />
+        {/* Real cover art */}
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${coverSrc}")` }} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- sr-only probe for background-image load failure */}
         <img
           src={coverSrc}
           alt=""
@@ -59,44 +101,44 @@ export function Card({ game, index, onOpen }: CardProps) {
           onError={() => setCoverSrc(generateCoverDataUri(game.key, game.title))}
         />
 
-        {/* Platinum trim */}
-        {game.platinum && (
-          <div className="absolute left-2 top-2 z-[2] grid h-[22px] w-[22px] place-items-center rounded-[6px] bg-gradient-to-br from-[#D4F0F4] to-[#6BC2D0] text-[#0B2528] shadow-[0_4px_12px_-2px_rgba(185,229,235,0.5)]">
-            <DiamondIcon size={11} />
-          </div>
-        )}
+        {/* Hover darkener — dims the art so the revealed meta reads */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/40 group-focus-within:bg-black/40"
+        />
 
-        {/* Top-right badges */}
-        <div className="absolute right-2.5 top-2.5 z-[2] flex flex-col gap-1.5">
+        {/* Badges */}
+        <div className="absolute right-2.5 top-2.5 flex flex-col items-end gap-1.5">
           {game.targetPlat && !game.platinum && (
-            <div className="grid h-7 w-7 place-items-center rounded-[7px] border border-[#B9E5EB]/35 bg-black/70 text-[#D4F0F4] backdrop-blur-[10px]">
-              <Crosshair size={14} />
-            </div>
-          )}
-          {game.youtube && (
-            <div className="grid h-7 w-7 place-items-center rounded-[7px] bg-[#FF0033] text-white">
-              <span className="text-[10px]">▶</span>
-            </div>
-          )}
-        </div>
-
-        {/* Hover overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-      </div>
-
-      {/* Meta */}
-      <div className="mt-3 flex flex-col gap-1.5 px-0.5">
-        <div className="line-clamp-2 font-display text-[15px] font-semibold leading-[1.2] tracking-[-0.015em]">
-          {game.title}
-        </div>
-        <div className="flex items-center gap-2 text-[12px] text-[#9A9AA3]">
-          <span className={`h-[7px] w-[7px] shrink-0 rounded-full ${STATUS_DOT[game.status]}`} />
-          <span>{STATUS_LABEL[game.status]}</span>
-          {game.mood && (
-            <span className={`ml-auto rounded-full px-2 py-px text-[11px] font-medium ${MOOD_STYLE[game.mood]}`}>
-              {game.mood.charAt(0).toUpperCase() + game.mood.slice(1)}
+            <span className="grid h-[22px] w-[22px] place-items-center rounded-full border border-[color:var(--ac)] bg-black/50 text-[color:var(--ac)]">
+              <Crosshair size={12} strokeWidth={2.2} />
             </span>
           )}
+          {game.platinum && (
+            <DiamondIcon size={12} className="text-[color:var(--plat-3)] drop-shadow-[0_0_6px_rgba(185,229,235,0.6)]" />
+          )}
+        </div>
+
+        {/* Bottom scrim + meta — hidden until hover/focus (always shown on touch, which has no hover) */}
+        <div className="absolute inset-x-0 bottom-0 translate-y-1 bg-gradient-to-t from-[rgba(6,7,9,0.72)] to-transparent px-[13px] pb-3 pt-9 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 pointer-coarse:translate-y-0 pointer-coarse:opacity-100">
+          <div
+            className="font-display font-semibold tracking-[-0.015em] text-[color:var(--ink)]"
+            style={{ fontSize: spot ? 27 : 16, lineHeight: 1.05 }}
+          >
+            {game.title}
+          </div>
+          <div className="mt-[7px] flex flex-wrap items-center gap-x-[7px] gap-y-1 font-mono text-[9.5px] tracking-[0.13em] text-[color:var(--ink-dim)]">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATUS_DOT[game.status] }} />
+            <span>{STATUS_LABEL[game.status].toUpperCase()}</span>
+            {game.score != null && (
+              <>
+                <span className="text-[color:var(--ink-faint)]">·</span>
+                <span>★ {(game.score / 2).toFixed(1)}</span>
+              </>
+            )}
+            <span className="text-[color:var(--ink-faint)]">·</span>
+            <span>{game.playtime}H PLAYED</span>
+          </div>
         </div>
       </div>
     </motion.div>

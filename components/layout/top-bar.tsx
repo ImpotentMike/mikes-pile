@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Search, Plus, RefreshCw } from "lucide-react";
 import { DiamondIcon } from "@/components/ui/diamond-icon";
 
@@ -11,57 +13,100 @@ interface TopBarProps {
   onSync: () => void;
   isSyncing: boolean;
   searchRef?: React.RefObject<HTMLInputElement | null>;
+  searchPlaceholder?: string;
 }
 
-export function TopBar({ platCount, searchValue, onSearch, onAdd, onSync, isSyncing, searchRef }: TopBarProps) {
+const NAV: { href: string; label: string }[] = [
+  { href: "/", label: "Library" },
+  { href: "/backlog", label: "Backlog" },
+  { href: "/general", label: "General" },
+  { href: "/vault", label: "Vault" },
+];
+
+export function TopBar({
+  platCount,
+  searchValue,
+  onSearch,
+  onAdd,
+  onSync,
+  isSyncing,
+  searchRef,
+  searchPlaceholder = "Search…",
+}: TopBarProps) {
+  const pathname = usePathname();
+
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0F0F10]/82 backdrop-blur-[18px] backdrop-saturate-140">
-      <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-6 px-10 py-[18px] max-[900px]:grid-cols-[auto_1fr_auto] max-[900px]:gap-3 max-[900px]:px-5 max-[900px]:py-3.5">
+    <header className="sticky top-0 z-[60] flex flex-wrap items-center gap-[18px] border-b border-white/[0.07] bg-[rgba(10,11,13,0.62)] px-[clamp(18px,4vw,36px)] py-[13px] backdrop-blur-[20px] backdrop-saturate-[1.4]">
+      {/* Brand */}
+      <Link href="/" className="flex shrink-0 items-center gap-2">
+        <span className="font-display text-[21px] font-semibold tracking-[-0.02em]">Mi Pile</span>
+        <DiamondIcon size={12} className="text-[color:var(--plat-3)]" />
+      </Link>
 
-        {/* Brand */}
-        <div className="flex items-center gap-2.5 font-display text-[18px] font-bold tracking-[-0.02em]">
-          <span className="grid h-[22px] w-[22px] place-items-center rounded-md border border-white/[0.14] bg-gradient-to-br from-[#2a2a2e] to-[#0a0a0c] text-[#B9E5EB]">
-            <DiamondIcon size={12} />
-          </span>
-          <span>Mi Pile</span>
-        </div>
+      {/* Nav */}
+      <nav className="flex gap-0.5">
+        {NAV.map((n) => {
+          const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
+          return (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={[
+                "rounded-[10px] border px-[14px] py-2 text-[13.5px] font-medium transition-colors max-[900px]:px-2.5 max-[900px]:text-[12px]",
+                active
+                  ? "border-white/[0.09] bg-white/[0.07] text-[color:var(--ink)]"
+                  : "border-transparent text-[color:var(--ink-dim)] hover:text-[color:var(--ink)]",
+              ].join(" ")}
+            >
+              {n.label}
+            </Link>
+          );
+        })}
+      </nav>
 
-        {/* Platinum counter */}
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-[#B9E5EB]/22 bg-[#B9E5EB]/[0.06] px-4 py-2 font-mono text-[13px] font-medium tracking-[-0.01em] text-[#D4F0F4] max-[900px]:justify-self-center max-[900px]:px-3 max-[900px]:py-1.5 max-[900px]:text-[12px]">
-          <DiamondIcon size={14} className="text-[#B9E5EB] drop-shadow-[0_0_6px_rgba(185,229,235,0.5)]" />
-          <span><span className="font-mono">{platCount}</span> platinums</span>
-        </div>
+      <div className="flex-1" />
 
-        {/* Actions */}
-        <div className="flex items-center justify-end gap-2">
-          <div className="relative max-[900px]:hidden">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6A6A73] pointer-events-none" />
-            <input
-              ref={searchRef}
-              className="w-[280px] rounded-[10px] border border-white/[0.08] bg-[#1A1A1D] py-2.5 pl-[38px] pr-3.5 text-[13.5px] text-[#EDEDEF] placeholder:text-[#6A6A73] outline-none transition-all focus:border-[#38ADBE] focus:w-[340px]"
-              placeholder="Search your pile…"
-              value={searchValue}
-              onChange={(e) => onSearch(e.target.value)}
-            />
-          </div>
-          <button
-            onClick={onSync}
-            disabled={isSyncing}
-            title="Sync trophies and playtime from PSN"
-            className="inline-flex items-center gap-2 rounded-[10px] border border-[#B9E5EB]/22 bg-[#B9E5EB]/[0.06] px-3.5 py-2.5 text-[13px] font-semibold tracking-[-0.01em] text-[#D4F0F4] transition-all hover:border-[#B9E5EB]/40 hover:bg-[#B9E5EB]/[0.10] disabled:cursor-wait disabled:opacity-70 max-[900px]:px-2.5 max-[900px]:py-2 max-[900px]:text-[12px]"
-          >
-            <RefreshCw size={14} strokeWidth={2.2} className={isSyncing ? "animate-spin" : ""} />
-            <span className="max-[900px]:hidden">{isSyncing ? "Syncing…" : "Sync PSN"}</span>
-          </button>
-          <button
-            onClick={onAdd}
-            className="inline-flex items-center gap-2 rounded-[10px] bg-[#38ADBE] px-4 py-2.5 text-[14px] font-semibold tracking-[-0.01em] text-white transition-all hover:bg-[#5BC5D4] hover:-translate-y-px hover:shadow-[0_8px_24px_-8px_rgba(56,173,190,0.6)] max-[900px]:px-3 max-[900px]:py-2 max-[900px]:text-[13px]"
-          >
-            <Plus size={15} strokeWidth={2.2} />
-            Add game
-          </button>
-        </div>
+      {/* Platinum counter — brushed metal */}
+      <div className="surface-platinum inline-flex shrink-0 items-center gap-1.5 rounded-full px-[14px] py-[7px] font-mono text-[12px] font-bold tracking-[0.03em] max-[900px]:px-3">
+        <DiamondIcon size={11} />
+        <span className="tabular-nums">{platCount}</span>
+        <span className="max-[900px]:hidden">plats</span>
       </div>
+
+      {/* Search */}
+      <div className="relative max-[720px]:hidden">
+        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--ink-faint)]" />
+        <input
+          ref={searchRef}
+          aria-label="Search"
+          className="w-[220px] rounded-[12px] border border-white/[0.09] bg-white/[0.04] py-[9px] pl-[36px] pr-3.5 text-[13.5px] text-[color:var(--ink)] outline-none transition-colors placeholder:text-[color:var(--ink-faint)] focus:border-[color:var(--ac)]"
+          placeholder={searchPlaceholder}
+          value={searchValue}
+          onChange={(e) => onSearch(e.target.value)}
+        />
+      </div>
+
+      {/* Sync */}
+      <button
+        onClick={onSync}
+        disabled={isSyncing}
+        title="Sync trophies and playtime from PSN"
+        aria-label="Sync PSN"
+        className="inline-flex shrink-0 items-center gap-2 rounded-[12px] border border-white/[0.11] bg-white/[0.05] px-4 py-[9px] text-[13.5px] font-medium text-[color:var(--ink)] transition-[background-color,scale] hover:bg-white/[0.09] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 max-[900px]:px-2.5"
+      >
+        <RefreshCw size={14} strokeWidth={2.2} className={isSyncing ? "animate-spin" : ""} />
+        <span className="max-[900px]:hidden">{isSyncing ? "Syncing…" : "Sync PSN"}</span>
+      </button>
+
+      {/* Add */}
+      <button
+        onClick={onAdd}
+        aria-label="Add game"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-[12px] border border-white/[0.14] bg-[color:var(--ac)] px-4 py-[9px] text-[13.5px] font-bold text-[color:var(--ac-ink)] transition-[filter,scale] hover:brightness-110 active:scale-[0.98] max-[900px]:px-3"
+      >
+        <Plus size={15} strokeWidth={2.2} />
+        <span className="max-[900px]:hidden">Add game</span>
+      </button>
     </header>
   );
 }

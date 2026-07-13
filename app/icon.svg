@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="geometricPrecision">
+  <g>
+    <animate attributeName="opacity"
+      values="0;1;1;0;0"
+      keyTimes="0;0.114;0.629;0.8;1"
+      dur="3.5s" repeatCount="indefinite"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate"
+        values="0 -28;0 0;0 0;0 4;0 4"
+        keyTimes="0;0.114;0.629;0.8;1"
+        calcMode="spline"
+        keySplines="0.4 0 0.2 1; 0 0 1 1; 0.4 0 0.6 1; 0 0 1 1"
+        dur="3.5s" repeatCount="indefinite"/>
+      <rect x="8" y="48" width="48" height="10" rx="1.2" fill="#B9E5EB"/>
+      <rect x="8" y="48" width="4" height="10" rx="1.2" fill="#0FB5A6"/>
+      <rect x="12" y="48" width="44" height="1" fill="#FFFFFF" opacity="0.55"/>
+      <rect x="8" y="57.4" width="48" height="0.6" fill="#000000" opacity="0.18"/>
+    </g>
+  </g>
+
+  <g>
+    <animate attributeName="opacity"
+      values="0;0;1;1;0;0"
+      keyTimes="0;0.114;0.229;0.629;0.8;1"
+      dur="3.5s" repeatCount="indefinite"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate"
+        values="0 -40;0 -40;0 0;0 0;0 4;0 4"
+        keyTimes="0;0.114;0.229;0.629;0.8;1"
+        calcMode="spline"
+        keySplines="0 0 1 1; 0.4 0 0.2 1; 0 0 1 1; 0.4 0 0.6 1; 0 0 1 1"
+        dur="3.5s" repeatCount="indefinite"/>
+      <rect x="8" y="36" width="48" height="10" rx="1.2" fill="#B9E5EB"/>
+      <rect x="8" y="36" width="4" height="10" rx="1.2" fill="#0FB5A6"/>
+      <rect x="12" y="36" width="44" height="1" fill="#FFFFFF" opacity="0.55"/>
+      <rect x="8" y="45.4" width="48" height="0.6" fill="#000000" opacity="0.18"/>
+    </g>
+  </g>
+
+  <g>
+    <animate attributeName="opacity"
+      values="0;0;1;1;0;0"
+      keyTimes="0;0.229;0.343;0.629;0.8;1"
+      dur="3.5s" repeatCount="indefinite"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate"
+        values="0 -52;0 -52;0 0;0 0;0 4;0 4"
+        keyTimes="0;0.229;0.343;0.629;0.8;1"
+        calcMode="spline"
+        keySplines="0 0 1 1; 0.4 0 0.2 1; 0 0 1 1; 0.4 0 0.6 1; 0 0 1 1"
+        dur="3.5s" repeatCount="indefinite"/>
+      <rect x="8" y="24" width="48" height="10" rx="1.2" fill="#B9E5EB"/>
+      <rect x="8" y="24" width="4" height="10" rx="1.2" fill="#0FB5A6"/>
+      <rect x="12" y="24" width="44" height="1" fill="#FFFFFF" opacity="0.55"/>
+      <rect x="8" y="33.4" width="48" height="0.6" fill="#000000" opacity="0.18"/>
+    </g>
+  </g>
+
+  <g>
+    <animate attributeName="opacity"
+      values="0;0;1;1;0;0"
+      keyTimes="0;0.343;0.457;0.629;0.8;1"
+      dur="3.5s" repeatCount="indefinite"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate"
+        values="0 -64;0 -64;0 0;0 0;0 4;0 4"
+        keyTimes="0;0.343;0.457;0.629;0.8;1"
+        calcMode="spline"
+        keySplines="0 0 1 1; 0.4 0 0.2 1; 0 0 1 1; 0.4 0 0.6 1; 0 0 1 1"
+        dur="3.5s" repeatCount="indefinite"/>
+      <rect x="8" y="12" width="48" height="10" rx="1.2" fill="#B9E5EB"/>
+      <rect x="8" y="12" width="4" height="10" rx="1.2" fill="#0FB5A6"/>
+      <rect x="12" y="12" width="44" height="1" fill="#FFFFFF" opacity="0.55"/>
+      <rect x="8" y="21.4" width="48" height="0.6" fill="#000000" opacity="0.18"/>
+    </g>
+  </g>
+
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#0FB5A6" stroke-width="1.5" opacity="0">
+    <animate attributeName="opacity"
+      values="0;0;0.55;0;0"
+      keyTimes="0;0.457;0.5;0.629;1"
+      dur="3.5s" repeatCount="indefinite"/>
+    <animate attributeName="r"
+      values="18;18;26;30;30"
+      keyTimes="0;0.457;0.5;0.629;1"
+      dur="3.5s" repeatCount="indefinite"/>
+  </circle>
+</svg>

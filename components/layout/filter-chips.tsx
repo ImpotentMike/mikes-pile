@@ -1,65 +1,90 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import type { FilterKey } from "@/store/game-store";
+import type { StatusFilter, RatingFilter } from "@/store/game-store";
 
-const FILTERS: { key: FilterKey; label: string }[] = [
+const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "playing", label: "Playing" },
-  { key: "backlog", label: "Backlog" },
   { key: "completed", label: "Completed" },
   { key: "dropped", label: "Dropped" },
 ];
 
+const RATING_FILTERS: { key: RatingFilter; label: string }[] = [
+  { key: "all", label: "Any" },
+  { key: "5", label: "5★" },
+  { key: "4", label: "4★" },
+  { key: "3", label: "3★" },
+  { key: "2", label: "2★" },
+  { key: "1", label: "1★" },
+  { key: "unrated", label: "Unrated" },
+];
+
 interface FilterChipsProps {
-  active: FilterKey;
-  counts: Record<string, number>;
-  onChange: (f: FilterKey) => void;
+  status: StatusFilter;
+  rating: RatingFilter;
+  statusCounts: Record<StatusFilter, number>;
+  ratingCounts: Record<RatingFilter, number>;
+  onStatusChange: (f: StatusFilter) => void;
+  onRatingChange: (f: RatingFilter) => void;
 }
 
-export function FilterChips({ active, counts, onChange }: FilterChipsProps) {
+function Chip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
   return (
-    <div
-      className="flex gap-2 overflow-x-auto pb-6 pt-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      role="tablist"
+    <button
+      onClick={onClick}
+      aria-pressed={active}
+      className={[
+        "inline-flex shrink-0 items-center gap-[7px] rounded-full border px-[13px] py-[7px] text-[12.5px] transition-[background-color,border-color,color,scale] duration-200 active:scale-[0.97]",
+        active
+          ? "border-transparent bg-[color:var(--ac)] font-bold text-[color:var(--ac-ink)]"
+          : "border-white/[0.1] bg-white/[0.04] font-medium text-[color:var(--ink-dim)] hover:border-white/[0.18] hover:text-[color:var(--ink)]",
+      ].join(" ")}
     >
-      {FILTERS.map((f, i) => {
-        const isActive = active === f.key;
-        return (
-          <motion.button
-            key={f.key}
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(f.key)}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04, duration: 0.2 }}
-            className={[
-              "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium tracking-[-0.005em] transition-all duration-200",
-              isActive
-                ? "border-[#38ADBE] bg-[#38ADBE] text-white"
-                : "border-white/[0.08] bg-transparent text-[#9A9AA3] hover:border-white/[0.14] hover:text-[#EDEDEF]",
-            ].join(" ")}
-          >
-            <span>{f.label}</span>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={`${f.key}-${counts[f.key] ?? 0}`}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.15 }}
-                className={[
-                  "rounded-full px-[7px] py-px text-[11px] font-semibold",
-                  isActive ? "bg-white/22 text-white" : "bg-white/[0.08] text-inherit",
-                ].join(" ")}
-              >
-                {counts[f.key] ?? 0}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
-        );
-      })}
+      {label}
+      <span className="font-mono text-[10.5px] tabular-nums opacity-70">{count}</span>
+    </button>
+  );
+}
+
+export function FilterChips({
+  status,
+  rating,
+  statusCounts,
+  ratingCounts,
+  onStatusChange,
+  onRatingChange,
+}: FilterChipsProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-[9px] pb-6 pt-1.5">
+      {STATUS_FILTERS.map((f) => (
+        <Chip
+          key={f.key}
+          label={f.label}
+          count={statusCounts[f.key] ?? 0}
+          active={status === f.key}
+          onClick={() => onStatusChange(f.key)}
+        />
+      ))}
+      <div className="mx-1.5 h-[22px] w-px bg-white/10" />
+      {RATING_FILTERS.map((f) => (
+        <Chip
+          key={f.key}
+          label={f.label}
+          count={ratingCounts[f.key] ?? 0}
+          active={rating === f.key}
+          onClick={() => onRatingChange(f.key)}
+        />
+      ))}
     </div>
   );
 }
