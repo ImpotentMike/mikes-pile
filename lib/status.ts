@@ -6,6 +6,7 @@ export const STATUS_LABEL: Record<Game["status"], string> = {
   backlog: "Backlog",
   completed: "Completed",
   dropped: "Dropped",
+  wishlist: "Wishlist",
 };
 
 export const STATUS_DOT: Record<Game["status"], string> = {
@@ -13,4 +14,9 @@ export const STATUS_DOT: Record<Game["status"], string> = {
   backlog: "var(--ink-faint)",
   completed: "var(--ac)",
   dropped: "var(--dropped)",
+  wishlist: "var(--gold)",
 };
+
+/** Games you actually play. Wishlist entries are wants, not owned copies. */
+export const isPlayed = (g: Game): boolean =>
+  g.status !== "backlog" && g.status !== "wishlist";

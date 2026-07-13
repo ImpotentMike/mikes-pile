@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { X } from "lucide-react";
+import { X, SquareArrowOutUpRight } from "lucide-react";
 import type { Game, GameMood } from "@/lib/types";
 import { MOODS } from "@/lib/types";
 import { Trophy } from "@/components/ui/trophy";
@@ -11,7 +12,7 @@ import { formatDateShort, normaliseYouTube } from "@/lib/utils";
 import { generateCoverDataUri } from "@/lib/cover";
 import { STATUS_DOT, STATUS_LABEL } from "@/lib/status";
 
-const STATUS_OPTIONS: Game["status"][] = ["playing", "completed", "dropped", "backlog"];
+const STATUS_OPTIONS: Game["status"][] = ["playing", "completed", "dropped", "backlog", "wishlist"];
 
 interface DetailModalProps {
   game: Game;
@@ -342,6 +343,15 @@ export function DetailModal({ game, onClose, onUpdate, onDelete }: DetailModalPr
           >
             Remove game
           </button>
+          {draft.slug && (
+            <Link
+              href={`/game/${draft.slug}`}
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 rounded-[12px] border border-white/[0.1] px-[15px] py-2.5 text-[13px] text-[color:var(--ink-dim)] transition-colors hover:border-white/[0.18] hover:text-[color:var(--ink)]"
+            >
+              <SquareArrowOutUpRight size={13} strokeWidth={2.2} /> Game page
+            </Link>
+          )}
           <span className="font-mono text-[10.5px] tracking-[0.1em] text-[color:var(--ink-dim)]">SAVES AS YOU TYPE</span>
           <div className="flex-1" />
           <button

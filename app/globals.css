@@ -7,6 +7,29 @@
   --font-display: "Clash Display", "Satoshi", -apple-system, system-ui, sans-serif;
   --font-ui: "Satoshi", -apple-system, system-ui, sans-serif;
   --font-mono: var(--font-mono);
+
+  /* shadcn/Radix design tokens — mapped onto the Vault palette below so the
+     shadcn-style ui primitives (Button, NavigationMenu, Popover, DropdownMenu,
+     Badge) render in the dark Vault theme without a separate light mode. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
 /* ---- The Vault palette ---------------------------------------------------
@@ -30,6 +53,27 @@
   --danger: #FF6E5A;
   --playing: #3DDC84;
   --dropped: #9A5B49;
+
+  /* shadcn token values → Vault surfaces. Consumed via @theme inline above. */
+  --background: var(--void);
+  --foreground: var(--ink);
+  --card: var(--panel);
+  --card-foreground: var(--ink);
+  --popover: var(--panel);
+  --popover-foreground: var(--ink);
+  --primary: var(--ac);
+  --primary-foreground: var(--ac-ink);
+  --secondary: var(--raised);
+  --secondary-foreground: var(--ink);
+  --muted: var(--raised);
+  --muted-foreground: var(--ink-dim);
+  --accent: rgba(255, 255, 255, 0.07);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --destructive-foreground: #2A0A02;
+  --border: var(--hairline);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: var(--ac);
 }
 
 body[data-accent="violet"] { --ac: #7C5CFF; --ac-ink: #0B0620; }
@@ -137,6 +181,46 @@ body[data-accent="ember"]  { --ac: #FF6A3D; --ac-ink: #2A0A02; }
     font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
     font-feature-settings: "tnum", "zero";
     letter-spacing: -0.02em;
+  }
+
+  /* Grid density slider — accent thumb on a hairline track */
+  .grid-size-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+  }
+  .grid-size-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ac);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 20%, transparent);
+    transition: transform 0.15s ease;
+  }
+  .grid-size-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+  }
+  .grid-size-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .grid-size-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: var(--ac);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 20%, transparent);
+    transition: transform 0.15s ease;
+  }
+  .grid-size-slider::-moz-range-thumb:hover {
+    transform: scale(1.18);
   }
 
   /* brushed-platinum surface — plat pill, platinum banner, shelves */

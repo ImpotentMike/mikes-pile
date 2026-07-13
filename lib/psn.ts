@@ -122,8 +122,14 @@ export async function runPsnSync(games: Game[]): Promise<PsnSyncResponse> {
     getUserTitles(auth, "me", { limit: 800, offset: 0 }),
   ]);
 
+  // Wishlist entries are wants, not owned copies — don't match PSN titles onto
+  // them (that would patch playtime/platinum onto a still-"wishlist" game and
+  // hide the real played title from discovery). Let them surface as discovered.
   const pileByKey = new Map<string, Game>();
-  for (const g of games) pileByKey.set(normalizeForMatch(g.title), g);
+  for (const g of games) {
+    if (g.status === "wishlist") continue;
+    pileByKey.set(normalizeForMatch(g.title), g);
+  }
 
   type Merged = {
     title: string;

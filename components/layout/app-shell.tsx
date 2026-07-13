@@ -15,7 +15,7 @@ import type {
 } from "@/lib/types";
 import { generateCoverDataUri, tintFrom } from "@/lib/cover";
 
-import { TopBar } from "@/components/layout/top-bar";
+import { Navbar } from "@/components/layout/navbar";
 import { Onboarding } from "@/components/onboarding";
 import { Toast } from "@/components/ui/toast";
 import { AddGameModal } from "@/components/modals/add-game-modal";
@@ -25,7 +25,7 @@ import { PsnReviewModal } from "@/components/modals/psn-review-modal";
 const SEARCH_PLACEHOLDER: Record<string, string> = {
   "/": "Search your library…",
   "/backlog": "Search your backlog…",
-  "/general": "Search RAWG…",
+  "/general": "Search the catalog…",
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -65,7 +65,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     },
   });
 
-  const platCount = useMemo(() => games.filter((g) => g.platinum).length, [games]);
+  const platCount = useMemo(
+    () => games.filter((g) => g.platinum && g.status !== "wishlist").length,
+    [games]
+  );
 
   const existingRawgIds = useMemo(
     () => new Set(games.map((g) => g.rawgId).filter((id): id is number => id != null)),
@@ -80,6 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const game: Game = {
       id: crypto.randomUUID(),
       rawgId: r.rawgId,
+      slug: r.slug ?? null,
       key: r.title.toLowerCase().replace(/\s+/g, ""),
       title: r.title,
       year: r.year,
@@ -215,7 +219,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       ) : (
         <>
-          <TopBar
+          <Navbar
             platCount={platCount}
             searchValue={search}
             onSearch={setSearch}

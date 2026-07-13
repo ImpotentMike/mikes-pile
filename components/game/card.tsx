@@ -101,6 +101,12 @@ export function Card({ game, index, onOpen }: CardProps) {
           onError={() => setCoverSrc(generateCoverDataUri(game.key, game.title))}
         />
 
+        {/* Hover darkener — dims the art so the revealed meta reads */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/40 group-focus-within:bg-black/40"
+        />
+
         {/* Badges */}
         <div className="absolute right-2.5 top-2.5 flex flex-col items-end gap-1.5">
           {game.targetPlat && !game.platinum && (
@@ -113,25 +119,25 @@ export function Card({ game, index, onOpen }: CardProps) {
           )}
         </div>
 
-        {/* Bottom scrim + meta */}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgba(6,7,9,0.72)] to-transparent px-[13px] pb-3 pt-9">
+        {/* Bottom scrim + meta — hidden until hover/focus (always shown on touch, which has no hover) */}
+        <div className="absolute inset-x-0 bottom-0 translate-y-1 bg-gradient-to-t from-[rgba(6,7,9,0.72)] to-transparent px-[13px] pb-3 pt-9 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 pointer-coarse:translate-y-0 pointer-coarse:opacity-100">
           <div
             className="font-display font-semibold tracking-[-0.015em] text-[color:var(--ink)]"
             style={{ fontSize: spot ? 27 : 16, lineHeight: 1.05 }}
           >
             {game.title}
           </div>
-          <div className="mt-[7px] flex items-center gap-[7px]">
-            {game.mood ? (
-              <span className="font-mono text-[9.5px] tracking-[0.13em] text-[color:var(--ink-dim)]">{game.mood}</span>
-            ) : (
+          <div className="mt-[7px] flex flex-wrap items-center gap-x-[7px] gap-y-1 font-mono text-[9.5px] tracking-[0.13em] text-[color:var(--ink-dim)]">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATUS_DOT[game.status] }} />
+            <span>{STATUS_LABEL[game.status].toUpperCase()}</span>
+            {game.score != null && (
               <>
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATUS_DOT[game.status] }} />
-                <span className="font-mono text-[9.5px] tracking-[0.13em] text-[color:var(--ink-dim)]">
-                  {STATUS_LABEL[game.status].toUpperCase()}
-                </span>
+                <span className="text-[color:var(--ink-faint)]">·</span>
+                <span>★ {(game.score / 2).toFixed(1)}</span>
               </>
             )}
+            <span className="text-[color:var(--ink-faint)]">·</span>
+            <span>{game.playtime}H PLAYED</span>
           </div>
         </div>
       </div>

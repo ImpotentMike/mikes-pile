@@ -3,33 +3,45 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Game, GameStatus, PsnSyncPatch } from "@/lib/types";
+import { isPlayed } from "@/lib/status";
 import seedGames from "@/seed/games.json";
 
-export type StatusFilter = "all" | Exclude<GameStatus, "backlog">;
+export type StatusFilter = "all" | Exclude<GameStatus, "backlog" | "wishlist">;
 export type RatingFilter = "all" | "5" | "4" | "3" | "2" | "1" | "unrated";
 export type AccentKey = "jade" | "violet" | "ember";
 
 const STORE_VERSION = 4;
 
+/** Grid card sizing — the min column width (px) the density slider drives. */
+export const CARD_SIZE_MIN = 120;
+export const CARD_SIZE_MAX = 240;
+export const CARD_SIZE_STEP = 4;
+export const CARD_SIZE_DEFAULT = 160;
+
 interface GameStore {
   games: Game[];
   statusFilter: StatusFilter;
   ratingFilter: RatingFilter;
+  /** Selected moods (uppercase, matching MOODS). Empty = no mood filter. */
+  moodFilter: string[];
   search: string;
   openId: string | null;
   lastSyncedAt: string | null;
   accent: AccentKey;
   grain: boolean;
+  cardSize: number;
   addGame: (game: Game) => void;
   addGames: (games: Game[]) => void;
   updateGame: (game: Game) => void;
   deleteGame: (id: string) => void;
   setStatusFilter: (f: StatusFilter) => void;
   setRatingFilter: (f: RatingFilter) => void;
+  setMoodFilter: (m: string[]) => void;
   setSearch: (s: string) => void;
   setOpenId: (id: string | null) => void;
   setAccent: (a: AccentKey) => void;
   setGrain: (g: boolean) => void;
+  setCardSize: (n: number) => void;
   applyPsnPatches: (patches: PsnSyncPatch[], syncedAt: string) => void;
 }
 
@@ -39,11 +51,13 @@ export const useGameStore = create<GameStore>()(
       games: seedGames as Game[],
       statusFilter: "all",
       ratingFilter: "all",
+      moodFilter: [],
       search: "",
       openId: null,
       lastSyncedAt: null,
       accent: "jade",
       grain: true,
+      cardSize: CARD_SIZE_DEFAULT,
 
       addGame: (game) =>
         set((s) => ({ games: [game, ...s.games] })),
@@ -59,10 +73,13 @@ export const useGameStore = create<GameStore>()(
 
       setStatusFilter: (statusFilter) => set({ statusFilter }),
       setRatingFilter: (ratingFilter) => set({ ratingFilter }),
+      setMoodFilter: (moodFilter) => set({ moodFilter }),
       setSearch: (search) => set({ search }),
       setOpenId: (openId) => set({ openId }),
       setAccent: (accent) => set({ accent }),
       setGrain: (grain) => set({ grain }),
+      setCardSize: (n) =>
+        set({ cardSize: Math.min(CARD_SIZE_MAX, Math.max(CARD_SIZE_MIN, Math.round(n))) }),
 
       applyPsnPatches: (patches, syncedAt) =>
         set((s) => {
@@ -91,6 +108,7 @@ export const useGameStore = create<GameStore>()(
         lastSyncedAt: s.lastSyncedAt,
         accent: s.accent,
         grain: s.grain,
+        cardSize: s.cardSize,
       }),
     }
   )
@@ -101,7 +119,7 @@ export const useGameStore = create<GameStore>()(
 // ---------------------------------------------------------------------------
 
 export const selectStatusCounts = (games: Game[]) => {
-  const played = games.filter((g) => g.status !== "backlog");
+  const played = games.filter(isPlayed);
   const counts: Record<StatusFilter, number> = {
     all: played.length,
     playing: 0,
@@ -127,7 +145,7 @@ export const ratingBucket = (score: number | null): RatingFilter => {
 };
 
 export const selectRatingCounts = (games: Game[]) => {
-  const played = games.filter((g) => g.status !== "backlog");
+  const played = games.filter(isPlayed);
   const counts: Record<RatingFilter, number> = {
     all: played.length,
     "5": 0,
@@ -148,9 +166,18 @@ export const selectRatingCounts = (games: Game[]) => {
 const platTime = (g: Game): number =>
   Date.parse(g.platinumDate ?? g.completed ?? g.addedAt ?? "") || 0;
 
+/** A platinum belongs to a game you own — never a wishlist want. */
+const isEarnedPlatinum = (g: Game): boolean => g.platinum && g.status !== "wishlist";
+
 /** Platinums, most-recent first — powers the trophy case + featured plat. */
 export const selectPlatinums = (games: Game[]): Game[] =>
-  games.filter((g) => g.platinum).sort((a, b) => platTime(b) - platTime(a));
+  games.filter(isEarnedPlatinum).sort((a, b) => platTime(b) - platTime(a));
+
+/** Wishlist, newest first — powers the discover page shelf. */
+export const selectWishlist = (games: Game[]): Game[] =>
+  games
+    .filter((g) => g.status === "wishlist")
+    .sort((a, b) => (Date.parse(b.addedAt) || 0) - (Date.parse(a.addedAt) || 0));
 
 export interface RatingBar {
   label: string;
@@ -182,8 +209,8 @@ const MONTH_LABELS = [
 ];
 
 export const selectVaultStats = (games: Game[]): VaultStats => {
-  const played = games.filter((g) => g.status !== "backlog");
-  const plats = games.filter((g) => g.platinum);
+  const played = games.filter(isPlayed);
+  const plats = games.filter(isEarnedPlatinum);
   const completed = played.filter((g) => g.status === "completed").length;
   const completionPct = played.length ? Math.round((completed / played.length) * 100) : 0;
   const totalHours = played.reduce((a, g) => a + (g.playtime || 0), 0);
@@ -200,9 +227,9 @@ export const selectVaultStats = (games: Game[]): VaultStats => {
     pct: Math.round((buckets[n] / maxBar) * 100),
   }));
 
-  // platinum hunt — targeting but not yet earned, by progress
+  // platinum hunt — targeting but not yet earned, by progress (owned games only)
   const hunts = games
-    .filter((g) => g.targetPlat && !g.platinum)
+    .filter((g) => g.targetPlat && !g.platinum && g.status !== "wishlist")
     .sort((a, b) => (b.platProgress ?? 0) - (a.platProgress ?? 0));
 
   // activity heat — last 12 months by completed/started/addedAt
@@ -214,6 +241,7 @@ export const selectVaultStats = (games: Game[]): VaultStats => {
   }
   const monthCounts = new Map<string, number>();
   for (const g of games) {
+    if (g.status === "wishlist") continue; // wishlisting isn't gaming activity
     const raw = g.completed ?? g.started ?? g.addedAt;
     if (!raw) continue;
     const d = new Date(raw);

@@ -7,10 +7,12 @@ import { Card } from "./card";
 interface GameGridProps {
   games: Game[];
   filterKey: string;
+  /** Min column width (px) driven by the density slider. */
+  cardMin: number;
   onOpen: (id: string) => void;
 }
 
-export function GameGrid({ games, filterKey, onOpen }: GameGridProps) {
+export function GameGrid({ games, filterKey, cardMin, onOpen }: GameGridProps) {
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -19,7 +21,8 @@ export function GameGrid({ games, filterKey, onOpen }: GameGridProps) {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.1 }}
-        className="grid grid-cols-[repeat(auto-fill,minmax(158px,1fr))] gap-[18px] [grid-auto-flow:dense] max-[640px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] max-[640px]:gap-3.5"
+        style={{ ["--card-min" as string]: `${cardMin}px` }}
+        className="grid grid-cols-[repeat(auto-fill,minmax(var(--card-min),1fr))] gap-[18px] [grid-auto-flow:dense] max-[640px]:gap-3.5"
       >
         {games.map((g, i) => (
           <Card key={g.id} game={g} index={i} onOpen={onOpen} />
